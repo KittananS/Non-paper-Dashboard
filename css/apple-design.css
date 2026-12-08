@@ -378,6 +378,63 @@ table th {
     fill: var(--ink-secondary);
 }
 
+/* Split Bar + Donut Panel (Portfolio Mix + Product Mix 2026) */
+.apple-mix-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+.apple-mix-bar-canvas {
+    height: 300px;
+    width: 100%;
+    position: relative;
+    min-width: 0;
+}
+
+@media (min-width: 640px) {
+    .apple-mix-bar-canvas {
+        height: 350px;
+    }
+}
+
+.apple-mix-pie-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-top: 1px solid var(--border-hairline);
+    padding-top: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+    .apple-mix-split {
+        grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr);
+        gap: 1.75rem;
+    }
+
+    .apple-mix-pie-panel {
+        border-top: none;
+        padding-top: 0;
+        border-left: 1px solid var(--border-hairline);
+        padding-left: 1.5rem;
+    }
+}
+
+.apple-mix-legend-list {
+    margin-top: 0.75rem;
+    max-height: 168px;
+    overflow-y: auto;
+    padding-right: 0.375rem;
+}
+
+@media print {
+    .apple-mix-legend-list {
+        max-height: none !important;
+        overflow: visible !important;
+    }
+}
+
 /* ==========================================================================
    Global Semantic Class Overrides (Dark Mode + WCAG AA Contrast Across All Tabs)
    ========================================================================== */

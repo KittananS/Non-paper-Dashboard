@@ -97,6 +97,16 @@
 
     const UPDATE_LOGS = [
         {
+            version: 'v2.5.0',
+            date: '08 Dec 2026',
+            badge: 'Feature',
+            badgeColor: 'bg-[#0071e3] text-white',
+            title: 'Product Mix 2026 Donut Chart in Portfolio Mix Card',
+            highlights: [
+                'Product Mix 2026 Donut Chart: เพิ่มกราฟโดนัทแสดงสัดส่วนยอดขายรวมทั้งปี (Product Mix 2026) ทางด้านขวาในการ์ด Portfolio Mix (MoM 2026) พร้อมตารางรายการยอดขายและสัดส่วน % โดยเชื่อมสีและสลับระดับมุมมอง (Product Group / Sub-Product / Group SKU) ไปพร้อมกัน'
+            ]
+        },
+        {
             version: 'v2.4.3',
             date: '08 Dec 2026',
             badge: 'Hotfix',

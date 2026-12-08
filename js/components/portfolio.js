@@ -8,13 +8,13 @@
     const h = React.createElement;
     const { useState, useMemo, useEffect, useCallback, useDeferredValue, memo } = React;
     const Recharts = root.Recharts || {};
-    const { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } = Recharts;
+    const { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } = Recharts;
 
     const { GROUP_HEX, APPLE_PALETTE } = NPD.config;
     const { computeProfitability, computeReturnDiagnostics } = NPD.engine;
     const Icons = NPD.icons || NPD.createIconFactory(React);
     const {
-        Layers, Banknote, Search, LayoutList, ChevronRight, Trophy, ArrowLeft, ArrowDown, AlertCircle, X
+        Layers, Banknote, Search, LayoutList, ChevronRight, Trophy, ArrowLeft, ArrowDown, AlertCircle, X, PieIcon
     } = Icons;
     const { useAppleTheme, InfoPopover, Sparkline, ExportCSVButton } = NPD.components;
 
@@ -22,7 +22,7 @@
         const theme = useAppleTheme();
         const [mixLevel, setMixLevel] = useState('ProductGroup');
 
-        const { chartData, keys, colors } = useMemo(() => {
+        const { chartData, keys, colors, pieData, totalSales26 } = useMemo(() => {
             const dimension = mixLevel === 'ProductGroup' ? 'ProductGroup' : (mixLevel === 'SubProduct' ? 'SubProductGroup' : 'GroupSKU');
             const totals = {};
             const arr = filteredData || [];
@@ -31,7 +31,9 @@
                 const d = arr[i];
                 if (!d || d.Year !== '2026') continue;
                 const key = d[dimension] || 'Unknown';
-                totals[key] = (totals[key] || 0) + (Number(d.NetPrice) || 0);
+                const val = Number(d.NetPrice) || 0;
+                if (val <= 0) continue;
+                totals[key] = (totals[key] || 0) + val;
             }
 
             const sortedKeys = Object.entries(totals).filter(([, val]) => val > 0).sort((a, b) => b[1] - a[1]);
@@ -71,7 +73,19 @@
                 if (k === 'Others') colorMap[k] = theme.othersFill;
             });
 
-            return { chartData: cData, keys: keysToUse, colors: colorMap };
+            const pieTotals = {};
+            keysToUse.forEach((k) => { pieTotals[k] = 0; });
+            sortedKeys.forEach(([k, val]) => {
+                const targetKey = topKeySet.has(k) ? k : 'Others';
+                pieTotals[targetKey] = (pieTotals[targetKey] || 0) + val;
+            });
+
+            const pData = keysToUse
+                .map((k) => ({ name: k, value: pieTotals[k] || 0 }))
+                .filter((item) => item.value > 0);
+            const tSales = pData.reduce((sum, item) => sum + item.value, 0);
+
+            return { chartData: cData, keys: keysToUse, colors: colorMap, pieData: pData, totalSales26: tSales };
         }, [filteredData, mixLevel, monthsList, theme.othersFill]);
 
         const CustomMixTooltip = useCallback(({ active, payload, label }) => {
@@ -111,6 +125,10 @@
             return null;
         }, []);
 
+        const mixLevelLabel = mixLevel === 'ProductGroup'
+            ? 'Product Group'
+            : (mixLevel === 'SubProduct' ? 'Sub-Product' : 'Group SKU');
+
         return h(
             'div',
             { className: 'bg-white p-5 sm:p-6 rounded-[24px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-black/[0.04] lg:col-span-3 flex flex-col' },
@@ -125,9 +143,9 @@
                     h(
                         InfoPopover,
                         null,
-                        h('span', { className: 'font-semibold text-[#0071e3]' }, '100% Stacked View:'),
+                        h('span', { className: 'font-semibold text-[#0071e3]' }, '100% Stacked + Product Mix View:'),
                         h('br'),
-                        'เปรียบเทียบสัดส่วนยอดขาย (Mix %) ในแต่ละเดือน เพื่อวิเคราะห์ว่าโครงสร้างพอร์ตเปลี่ยนไปทิศทางใด'
+                        'เปรียบเทียบสัดส่วนยอดขาย (Mix %) รายเดือนฝั่งซ้าย ควบคู่กับสัดส่วนยอดขายรวมทั้งปีฝั่งขวาตามระดับที่เลือก'
                     )
                 ),
                 h(
@@ -140,36 +158,127 @@
             ),
             h(
                 'div',
-                { className: 'h-72 sm:h-80 w-full relative' },
-                (chartData || []).some((d) => d.total > 0)
-                    ? h(
-                        ResponsiveContainer,
-                        { width: '100%', height: '100%' },
-                        h(
-                            BarChart,
-                            { data: chartData, margin: { top: 12, right: 8, left: -8, bottom: 8 } },
-                            h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: theme.gridStroke }),
-                            h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, axisLine: false, tickLine: false }),
-                            h(YAxis, {
-                                tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText },
-                                tickFormatter: (v) => `${Math.round(v)}%`,
-                                ticks: [0, 25, 50, 75, 100],
-                                allowDataOverflow: true,
-                                axisLine: false,
-                                tickLine: false,
-                                domain: [0, 100]
-                            }),
-                            h(Tooltip, { content: h(CustomMixTooltip), cursor: { fill: theme.cursorFill } }),
-                            h(Legend, { wrapperStyle: { ...theme.legendStyle, fontSize: '11px', paddingTop: '10px' } }),
-                            (keys || []).map((k) => h(Bar, { key: k, dataKey: k, stackId: 'a', fill: colors[k], maxBarSize: 48 }))
+                { className: 'apple-mix-split' },
+                h(
+                    'div',
+                    { className: 'apple-mix-bar-canvas' },
+                    (chartData || []).some((d) => d.total > 0)
+                        ? h(
+                            ResponsiveContainer,
+                            { width: '100%', height: '100%' },
+                            h(
+                                BarChart,
+                                { data: chartData, margin: { top: 12, right: 8, left: -8, bottom: 8 } },
+                                h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: theme.gridStroke }),
+                                h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, axisLine: false, tickLine: false }),
+                                h(YAxis, {
+                                    tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText },
+                                    tickFormatter: (v) => `${Math.round(v)}%`,
+                                    ticks: [0, 25, 50, 75, 100],
+                                    allowDataOverflow: true,
+                                    axisLine: false,
+                                    tickLine: false,
+                                    domain: [0, 100]
+                                }),
+                                h(Tooltip, { content: h(CustomMixTooltip), cursor: { fill: theme.cursorFill } }),
+                                h(Legend, { wrapperStyle: { ...theme.legendStyle, fontSize: '11px', paddingTop: '10px' } }),
+                                (keys || []).map((k) => h(Bar, { key: k, dataKey: k, stackId: 'a', fill: colors[k], maxBarSize: 48 }))
+                            )
                         )
-                    )
-                    : h(
+                        : h(
+                            'div',
+                            { className: 'absolute inset-0 flex flex-col items-center justify-center text-[#86868b]' },
+                            h(Layers, { className: 'w-10 h-10 mb-2 opacity-20' }),
+                            h('span', { className: 'text-sm font-medium' }, 'No data available for selected filters')
+                        )
+                ),
+                h(
+                    'div',
+                    { className: 'apple-mix-pie-panel' },
+                    h(
                         'div',
-                        { className: 'absolute inset-0 flex flex-col items-center justify-center text-[#86868b]' },
-                        h(Layers, { className: 'w-10 h-10 mb-2 opacity-20' }),
-                        h('span', { className: 'text-sm font-medium' }, 'No data available for selected filters')
-                    )
+                        { className: 'flex items-center justify-between gap-2 mb-2' },
+                        h(
+                            'h4',
+                            { className: 'text-sm font-bold text-[#1d1d1f] flex items-center gap-2 min-w-0' },
+                            h(PieIcon, { className: 'w-4 h-4 text-[#af52de] shrink-0' }),
+                            h('span', { className: 'truncate' }, 'Product Mix 2026')
+                        ),
+                        h(
+                            'span',
+                            { className: 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#f5f5f7] text-[#86868b] border border-black/5 shrink-0' },
+                            mixLevelLabel
+                        )
+                    ),
+                    pieData.length > 0
+                        ? h(
+                            React.Fragment,
+                            null,
+                            h(
+                                'div',
+                                { className: 'h-48 relative' },
+                                h(
+                                    ResponsiveContainer,
+                                    { width: '100%', height: '100%' },
+                                    h(
+                                        PieChart,
+                                        null,
+                                        h(
+                                            Pie,
+                                            { data: pieData, innerRadius: 55, outerRadius: 80, paddingAngle: 2, dataKey: 'value', stroke: 'none' },
+                                            pieData.map((entry) => h(Cell, { key: entry.name, fill: colors[entry.name] || '#0071e3' }))
+                                        ),
+                                        h(Tooltip, {
+                                            formatter: (v) => {
+                                                const pct = totalSales26 > 0 ? ((v / totalSales26) * 100).toFixed(1) : '0.0';
+                                                return `฿${(v || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })} (${pct}%)`;
+                                            },
+                                            contentStyle: theme.tooltipStyle
+                                        })
+                                    )
+                                ),
+                                h(
+                                    'div',
+                                    { className: 'absolute inset-0 flex items-center justify-center pointer-events-none' },
+                                    h(
+                                        'div',
+                                        { className: 'text-center mt-1' },
+                                        h('div', { className: 'text-[10px] font-semibold text-[#86868b] uppercase tracking-wider' }, 'Total'),
+                                        h('div', { className: 'text-sm font-bold text-[#1d1d1f] apple-tabular' }, (totalSales26 || 0).toLocaleString(undefined, { maximumFractionDigits: 0 }))
+                                    )
+                                )
+                            ),
+                            h(
+                                'div',
+                                { className: 'apple-mix-legend-list space-y-1 custom-scrollbar' },
+                                pieData.map((item) => {
+                                    const percent = totalSales26 > 0 ? ((item.value / totalSales26) * 100).toFixed(1) : '0.0';
+                                    return h(
+                                        'div',
+                                        { key: item.name, className: 'flex justify-between items-center text-xs sm:text-sm py-1 gap-2' },
+                                        h(
+                                            'div',
+                                            { className: 'flex items-center gap-2 min-w-0' },
+                                            h('div', { className: 'w-2.5 h-2.5 rounded-full shadow-sm shrink-0', style: { backgroundColor: colors[item.name] || '#0071e3' } }),
+                                            h('span', { className: 'text-[#1d1d1f] font-medium truncate', title: item.name }, item.name)
+                                        ),
+                                        h(
+                                            'div',
+                                            { className: 'text-right flex items-center gap-2 shrink-0 apple-tabular' },
+                                            h('span', { className: 'font-semibold text-[#1d1d1f]' }, `฿${(item.value || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`),
+                                            h('span', { className: 'text-xs text-[#86868b] font-medium w-10 text-right' }, `${percent}%`)
+                                        )
+                                    );
+                                })
+                            )
+                        )
+                        : h(
+                            'div',
+                            { className: 'flex-1 min-h-[200px] flex flex-col items-center justify-center text-[#86868b]' },
+                            h(PieIcon, { className: 'w-9 h-9 mb-2 opacity-20' }),
+                            h('span', { className: 'text-xs font-medium' }, 'No mix data available')
+                        )
+                )
             )
         );
     });
