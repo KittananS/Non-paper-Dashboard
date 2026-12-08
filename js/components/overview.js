@@ -322,7 +322,7 @@
             'g',
             { className: 'cursor-pointer', onClick: handleOpen },
             h('rect', { x: cx - 48, y: cy - 46, width: 96, height: 66, fill: 'transparent' }),
-            h('text', { x: cx, y: cy - 6, fill: '#409cff', textAnchor: 'middle', fontSize: 11, fontWeight: 700 }, formatted),
+            h('text', { x: cx, y: cy - 6, fill: '#0066cc', textAnchor: 'middle', fontSize: 11, fontWeight: 700 }, formatted),
             h('circle', { cx: cx, cy: cy + 10, r: 5, fill: '#fff', stroke: '#0071e3', strokeWidth: 2.5 }),
             h('circle', { cx: cx, cy: cy + 10, r: 14, fill: '#0071e3', opacity: 0.3, className: 'no-print animate-ping', style: { transformOrigin: `${cx}px ${cy + 10}px`, animationDuration: '2s' } }),
             h('rect', { x: cx - 45, y: cy - 42, width: 90, height: 17, rx: 8.5, fill: '#ff9500', opacity: 0.96, className: 'no-print' }),

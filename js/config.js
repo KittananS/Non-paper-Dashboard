@@ -97,6 +97,16 @@
 
     const UPDATE_LOGS = [
         {
+            version: 'v2.4.1',
+            date: '08 Dec 2026',
+            badge: 'Polish',
+            badgeColor: 'bg-[#0071e3] text-white',
+            title: 'Default Apple Light Mode Theme',
+            highlights: [
+                'Apple Light Mode Default: กำหนดธีมเริ่มต้นและธีมหลักของแดชบอร์ดเป็น Apple Light Mode (#f5f5f7 / #ffffff) พร้อม Liquid Glass โทนสว่างที่อ่านง่ายและสบายตาในทุกสภาพแสง โดยคงมาตรฐาน WCAG AA contrast (>= 4.5:1) ครบถ้วน'
+            ]
+        },
+        {
             version: 'v2.4.0',
             date: '08 Dec 2026',
             badge: 'Apple HIG',

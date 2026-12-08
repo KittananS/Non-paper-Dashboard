@@ -81,30 +81,9 @@
         surfaceHighlight: isDark ? '#1c1c1e' : '#ffffff'
     });
 
-    const useAppleTheme = () => {
-        const [isDark, setIsDark] = useState(() => (
-            typeof window !== 'undefined' && window.matchMedia
-                ? window.matchMedia('(prefers-color-scheme: dark)').matches
-                : false
-        ));
+    const LIGHT_THEME_TOKENS = getAppleThemeTokens(false);
 
-        useEffect(() => {
-            if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-            const mq = window.matchMedia('(prefers-color-scheme: dark)');
-            const onChange = (e) => setIsDark(Boolean(e.matches));
-            if (typeof mq.addEventListener === 'function') {
-                mq.addEventListener('change', onChange);
-                return () => mq.removeEventListener('change', onChange);
-            }
-            if (typeof mq.addListener === 'function') {
-                mq.addListener(onChange);
-                return () => mq.removeListener(onChange);
-            }
-            return undefined;
-        }, []);
-
-        return getAppleThemeTokens(isDark);
-    };
+    const useAppleTheme = () => LIGHT_THEME_TOKENS;
 
     // Portal wrapper ensuring modals always mount on document.body (immune to parent CSS transforms/animations)
     const ModalPortal = function ModalPortal({ children }) {
