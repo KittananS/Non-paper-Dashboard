@@ -97,6 +97,16 @@
 
     const UPDATE_LOGS = [
         {
+            version: 'v2.4.3',
+            date: '08 Dec 2026',
+            badge: 'Hotfix',
+            badgeColor: 'bg-[#0071e3] text-white',
+            title: 'Hide Projection Bridge Point on Actual Months in Sales Trend Tooltip',
+            highlights: [
+                'Sales Trend Tooltip Polish: ซ่อนจุดเชื่อมเส้น 2026 Projection บนเดือนล่าสุดที่มีข้อมูลจริงแล้ว (เช่น Nov) ออกจาก Tooltip เพื่อไม่ให้แสดงค่าซ้ำกับ 2026 Actual โดยเส้นประยังคงเชื่อมต่อเนื่องไปยังเดือนถัดไปและแสดง 2026 Projection เฉพาะเดือนในอนาคต (เช่น Dec)'
+            ]
+        },
+        {
             version: 'v2.4.2',
             date: '08 Dec 2026',
             badge: 'Hotfix',

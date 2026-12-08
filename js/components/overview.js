@@ -352,6 +352,45 @@
         const topProducts = selectedInsight?.topProducts || [];
         const topChannels = selectedInsight?.topChannels || [];
 
+        const renderTrendTooltip = useCallback(({ active, payload, label }) => {
+            if (!active || !payload || payload.length === 0) return null;
+            const visibleEntries = payload.filter((entry) => (
+                entry &&
+                entry.value !== null &&
+                entry.value !== undefined &&
+                !(entry.dataKey === 'proj26' && entry.payload && entry.payload.sales26 !== null && entry.payload.sales26 !== undefined)
+            ));
+            if (visibleEntries.length === 0) return null;
+
+            return h(
+                'div',
+                { className: 'apple-glass-popover px-3.5 py-2.5 rounded-[14px] min-w-[205px]' },
+                h('div', { className: 'text-xs font-bold text-[#1d1d1f] mb-1.5 pb-1 border-b border-black/5' }, label),
+                h(
+                    'div',
+                    { className: 'space-y-1.5' },
+                    visibleEntries.map((entry) => {
+                        const key = entry.dataKey || entry.name;
+                        const seriesLabel = key === 'proj26'
+                            ? '2026 Projection'
+                            : (key === 'sales26' ? '2026 Actual' : (key === 'sales25' ? '2025 Actual' : entry.name));
+                        const seriesColor = entry.color || (key === 'proj26' ? theme.projectionStroke : (key === 'sales26' ? theme.actualStroke : theme.prevYearStroke));
+                        return h(
+                            'div',
+                            { key, className: 'flex items-center justify-between gap-4 text-xs apple-tabular' },
+                            h(
+                                'span',
+                                { className: 'flex items-center gap-1.5 font-medium', style: { color: seriesColor } },
+                                h('span', { className: 'w-2 h-2 rounded-full shrink-0', style: { backgroundColor: seriesColor } }),
+                                seriesLabel
+                            ),
+                            h('span', { className: 'font-bold text-[#1d1d1f]' }, `฿${((entry.value || 0) / 1000000).toFixed(2)}M`)
+                        );
+                    })
+                )
+            );
+        }, [theme.actualStroke, theme.prevYearStroke, theme.projectionStroke]);
+
         return h(
             React.Fragment,
             null,
@@ -432,16 +471,7 @@
                             }),
                             h(Tooltip, {
                                 cursor: { fill: theme.cursorFill, strokeWidth: 1, stroke: theme.cursorStroke, strokeDasharray: '3 3' },
-                                contentStyle: theme.tooltipStyle,
-                                formatter: (v, name, item) => {
-                                    const key = item?.dataKey || name;
-                                    const label = key === 'proj26' || name === '2026 Projection'
-                                        ? '2026 Projection'
-                                        : (key === 'sales26' || name === '2026 Actual'
-                                            ? '2026 Actual'
-                                            : (key === 'sales25' || name === '2025 Actual' ? '2025 Actual' : name));
-                                    return [`฿${((v || 0) / 1000000).toFixed(2)}M`, label];
-                                }
+                                content: renderTrendTooltip
                             }),
                             h(Legend, { wrapperStyle: theme.legendStyle }),
                             show2025Trend && h(Line, { type: 'monotone', dataKey: 'sales25', name: '2025 Actual', stroke: theme.prevYearStroke, strokeWidth: 2, strokeDasharray: '5 5', dot: { r: 2, fill: theme.prevYearStroke }, activeDot: { r: 4, strokeWidth: 0 } }),
