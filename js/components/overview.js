@@ -22,38 +22,71 @@
         PieIcon, Activity, Layers, ArrowLeft, ShoppingBag, ChevronRight,
         UserPlus, UserCheck, Copy, Check, Zap, Banknote, Crosshair
     } = Icons;
-    const { ModalPortal, InfoPopover, FilterDropdown, ExportCSVButton, ImageWithFallback, renderCustomLabel } = NPD.components;
+    const { useAppleTheme, ModalPortal, InfoPopover, FilterDropdown, ExportCSVButton, ImageWithFallback, renderCustomLabel } = NPD.components;
 
     const PortfolioSummaryWidget = memo(function PortfolioSummaryWidget({ selectedGroups, toggleGroup }) {
+        const isAll = selectedGroups.includes('ALL');
+        const activeCount = isAll ? GROUP_ORDER.length : selectedGroups.length;
+
         return h(
-            'div',
-            { className: 'bg-white p-5 sm:p-6 rounded-[24px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-black/[0.04] flex flex-col items-center justify-center h-full relative overflow-hidden group animate-in fade-in zoom-in-95 duration-500' },
-            h('div', { className: 'absolute inset-0 bg-gradient-to-br from-[#0071e3]/5 to-transparent pointer-events-none' }),
+            'section',
+            { 'aria-label': 'Active Portfolio Scope', className: 'apple-portfolio-strip animate-in fade-in duration-300' },
             h(
                 'div',
-                { className: 'relative z-10 w-full flex flex-col h-full justify-center' },
-                !selectedGroups.includes('ALL') && selectedGroups.length === 1 && h(ImageWithFallback, {
-                    groupName: selectedGroups[0],
-                    alt: selectedGroups[0],
-                    className: 'w-full h-28 sm:h-32 object-contain mb-3 sm:mb-4 drop-shadow-md'
-                }),
-                (selectedGroups.includes('ALL') || selectedGroups.length > 1) && h(
-                    'div',
-                    { className: 'grid grid-cols-4 sm:grid-cols-3 gap-2.5 sm:gap-3 w-full h-auto max-h-32 mb-3 sm:mb-4 overflow-y-auto custom-scrollbar place-items-center' },
-                    (selectedGroups.includes('ALL') ? GROUP_ORDER : selectedGroups).map((g) => h(ImageWithFallback, {
-                        key: g,
-                        groupName: g,
-                        alt: g,
-                        className: 'h-9 sm:h-10 w-auto object-contain drop-shadow-sm hover:scale-110 hover:-translate-y-1 transition-all cursor-pointer',
-                        onClick: () => toggleGroup(g),
-                        title: g
-                    }))
-                ),
+                { className: 'flex items-center gap-3 min-w-0' },
+                !isAll && selectedGroups.length === 1
+                    ? h(
+                        'div',
+                        { className: 'apple-product-hero-frame border border-black/5 shrink-0' },
+                        h(ImageWithFallback, {
+                            groupName: selectedGroups[0],
+                            alt: selectedGroups[0],
+                            className: 'h-9 w-auto object-contain'
+                        })
+                    )
+                    : h(
+                        'div',
+                        { className: 'w-9 h-9 rounded-xl bg-[#0071e3]/10 text-[#0071e3] flex items-center justify-center shrink-0' },
+                        h(Layers, { className: 'w-4 h-4' })
+                    ),
                 h(
                     'div',
-                    { className: 'text-xs sm:text-sm font-semibold text-[#1d1d1f] bg-white/80 backdrop-blur-md border border-black/5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-[12px] text-center mt-auto w-full truncate shadow-sm' },
-                    selectedGroups.includes('ALL') ? 'TOTAL PORTFOLIO' : selectedGroups.join(' + ')
+                    { className: 'min-w-0' },
+                    h('div', { className: 'apple-kpi-label' }, isAll ? 'Portfolio Scope' : `Filtered Portfolio (${activeCount})`),
+                    h(
+                        'div',
+                        { className: 'text-sm font-bold text-[#1d1d1f] truncate' },
+                        isAll ? 'Total Portfolio (All 8 Brands)' : selectedGroups.join(' + ')
+                    )
                 )
+            ),
+            h(
+                'div',
+                { className: 'flex items-center gap-2 overflow-x-auto md:flex-wrap no-scrollbar py-0.5 max-w-full' },
+                GROUP_ORDER.map((g) => {
+                    const isSelected = !isAll && selectedGroups.includes(g);
+                    return h(
+                        'button',
+                        {
+                            key: g,
+                            type: 'button',
+                            onClick: () => toggleGroup(g),
+                            'aria-pressed': isSelected,
+                            title: `Filter by ${g}`,
+                            className: `apple-brand-chip shrink-0 ${isSelected ? 'is-selected' : ''}`
+                        },
+                        h(
+                            'span',
+                            { className: 'apple-brand-thumb-frame' },
+                            h(ImageWithFallback, {
+                                groupName: g,
+                                alt: g,
+                                className: 'h-6 w-6 object-contain'
+                            })
+                        ),
+                        h('span', { className: 'text-xs font-semibold text-[#1d1d1f]' }, g)
+                    );
+                })
             )
         );
     });
@@ -61,20 +94,20 @@
     const KPIYTDWidget = memo(function KPIYTDWidget({ kpi }) {
         return h(
             'div',
-            { className: 'bg-white p-5 sm:p-6 rounded-[24px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-black/[0.04] flex flex-col justify-between h-full hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] transition-shadow animate-in fade-in zoom-in-95 duration-500 delay-75' },
+            { className: 'apple-kpi-card animate-in fade-in zoom-in-95 duration-500 delay-75' },
             h(
                 'div',
-                { className: 'flex justify-between items-start mb-2' },
-                h('span', { className: 'text-xs font-semibold text-[#86868b] uppercase tracking-wider' }, 'YTD Actual 2026'),
-                h('div', { className: 'bg-[#0071e3]/10 p-2 rounded-full' }, h(DollarSign, { className: 'w-4 h-4 text-[#0071e3]' }))
+                { className: 'flex justify-between items-center mb-3 gap-2' },
+                h('span', { className: 'apple-kpi-label' }, 'YTD Actual 2026'),
+                h('div', { className: 'bg-[#0071e3]/10 p-2 rounded-full shrink-0' }, h(DollarSign, { className: 'w-4 h-4 text-[#0071e3]' }))
             ),
             h(
                 'div',
                 null,
-                h('h3', { className: 'text-[26px] sm:text-[32px] leading-tight font-bold text-[#1d1d1f] tracking-tight truncate' }, `฿${(kpi.s26 || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`),
+                h('h3', { className: 'apple-kpi-value' }, `฿${(kpi.s26 || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`),
                 h(
                     'div',
-                    { className: `text-xs sm:text-sm mt-1 font-medium flex items-center gap-1 ${kpi.growthYoY >= 0 ? 'text-[#34c759]' : 'text-[#ff3b30]'}` },
+                    { className: `text-xs sm:text-sm mt-1.5 font-semibold flex items-center gap-1 ${kpi.growthYoY >= 0 ? 'text-[#34c759]' : 'text-[#ff3b30]'}` },
                     `${kpi.growthYoY >= 0 ? '▲' : '▼'} ${Math.abs(kpi.growthYoY || 0).toFixed(1)}% vs 2025 YTD`
                 )
             )
@@ -88,14 +121,14 @@
 
         return h(
             'div',
-            { className: `bg-white p-5 sm:p-6 rounded-[24px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-black/[0.04] flex flex-col justify-between h-full transition-shadow hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] animate-in fade-in zoom-in-95 duration-500 delay-100 ${kpi.target26 === null ? 'opacity-60 grayscale' : ''}` },
+            { className: `apple-kpi-card animate-in fade-in zoom-in-95 duration-500 delay-100 ${kpi.target26 === null ? 'opacity-60 grayscale' : ''}` },
             h(
                 'div',
-                { className: 'flex justify-between items-start mb-1' },
+                { className: 'flex justify-between items-center mb-3 gap-2' },
                 h(
                     'div',
-                    { className: 'flex items-center gap-1.5' },
-                    h('span', { className: 'text-xs font-semibold text-[#86868b] uppercase tracking-wider' }, 'Target 2026'),
+                    { className: 'flex items-center gap-1.5 min-w-0' },
+                    h('span', { className: 'apple-kpi-label' }, 'Target 2026'),
                     hasPace && h(
                         InfoPopover,
                         null,
@@ -106,7 +139,7 @@
                             : 'คำนวณเป้าสะสมตามสัดส่วนจำนวนเดือนที่ผ่านไป (Linear Time-Elapsed Target)'
                     )
                 ),
-                h('div', { className: 'bg-[#af52de]/10 p-2 rounded-full' }, h(Target, { className: 'w-4 h-4 text-[#af52de]' }))
+                h('div', { className: 'bg-[#af52de]/10 p-2 rounded-full shrink-0' }, h(Target, { className: 'w-4 h-4 text-[#af52de]' }))
             ),
             h(
                 'div',
@@ -117,13 +150,13 @@
                         null,
                         h(
                             'div',
-                            { className: 'flex justify-between items-end mb-1.5 gap-2' },
-                            h('h3', { className: 'text-[26px] sm:text-[32px] leading-tight font-bold text-[#1d1d1f] tracking-tight truncate' }, kpi.target26 === 0 ? 'TBC' : `฿${(kpi.target26 || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`),
-                            kpi.target26 > 0 && h('span', { className: `text-xs sm:text-sm font-semibold mb-1 shrink-0 ${kpi.progress >= 100 ? 'text-[#34c759]' : 'text-[#0071e3]'}` }, `${(kpi.progress || 0).toFixed(1)}%`)
+                            { className: 'flex justify-between items-baseline mb-2 gap-2' },
+                            h('h3', { className: 'apple-kpi-value' }, kpi.target26 === 0 ? 'TBC' : `฿${(kpi.target26 || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`),
+                            kpi.target26 > 0 && h('span', { className: `apple-tabular text-xs sm:text-sm font-bold shrink-0 ${kpi.progress >= 100 ? 'text-[#34c759]' : 'text-[#0071e3]'}` }, `${(kpi.progress || 0).toFixed(1)}%`)
                         ),
                         kpi.target26 > 0 && h(
                             'div',
-                            { className: 'relative w-full bg-[#f5f5f7] rounded-full h-2.5 overflow-hidden' },
+                            { className: 'relative w-full bg-[#f5f5f7] rounded-full h-2 overflow-hidden' },
                             h('div', {
                                 className: `h-full rounded-full transition-all duration-700 ease-out ${kpi.progress >= 100 ? 'bg-[#34c759]' : (hasPace && !isAhead ? 'bg-[#ff9500]' : 'bg-[#0071e3]')}`,
                                 style: { width: `${Math.min(kpi.progress || 0, 100)}%` }
@@ -136,11 +169,11 @@
                         ),
                         hasPace && h(
                             'div',
-                            { className: 'mt-1.5 flex items-center justify-between gap-1 text-[11px] font-semibold' },
+                            { className: 'mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] font-semibold apple-tabular' },
                             h(
                                 'span',
-                                { className: isAhead ? 'text-[#34c759] truncate' : 'text-[#ff9500] truncate' },
-                                `${isAhead ? '▲ +' : '▼ '}${(kpi.ytdPacePct || 0).toFixed(1)}% vs YTD Pace`
+                                { className: isAhead ? 'text-[#34c759]' : 'text-[#ff9500]' },
+                                `${isAhead ? '▲ +' : '▼ '}${(kpi.ytdPacePct || 0).toFixed(1)}% vs Pace`
                             ),
                             h(
                                 'span',
@@ -157,14 +190,14 @@
     const KPIForecastWidget = memo(function KPIForecastWidget({ kpi, showForecast, setShowForecast }) {
         return h(
             'div',
-            { className: `bg-white p-5 sm:p-6 rounded-[24px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-black/[0.04] flex flex-col justify-between h-full transition-shadow hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] animate-in fade-in zoom-in-95 duration-500 delay-150 ${kpi.forecast26 === null ? 'opacity-60 grayscale' : ''}` },
+            { className: `apple-kpi-card animate-in fade-in zoom-in-95 duration-500 delay-150 ${kpi.forecast26 === null ? 'opacity-60 grayscale' : ''}` },
             h(
                 'div',
-                { className: 'flex justify-between items-start mb-2' },
+                { className: 'flex justify-between items-center mb-3 gap-2' },
                 h(
                     'div',
-                    { className: 'flex items-center gap-1.5' },
-                    h('span', { className: 'text-xs font-semibold text-[#86868b] uppercase tracking-wider' }, 'Forecast 2026'),
+                    { className: 'flex items-center gap-1.5 min-w-0' },
+                    h('span', { className: 'apple-kpi-label' }, 'Forecast 2026'),
                     h(
                         InfoPopover,
                         null,
@@ -181,7 +214,8 @@
                     {
                         type: 'button',
                         onClick: () => setShowForecast(!showForecast),
-                        className: 'no-print text-[#86868b] hover:text-[#0071e3] transition-colors bg-[#f5f5f7] hover:bg-[#0071e3]/10 p-2 rounded-full'
+                        'aria-label': showForecast ? 'Hide Forecast 2026' : 'Reveal Forecast 2026',
+                        className: 'no-print text-[#86868b] hover:text-[#0071e3] transition-colors bg-[#f5f5f7] hover:bg-[#0071e3]/10 p-2 rounded-full shrink-0'
                     },
                     showForecast ? h(EyeOff, { className: 'w-4 h-4' }) : h(Eye, { className: 'w-4 h-4' })
                 )
@@ -196,17 +230,17 @@
                             { className: 'animate-in fade-in slide-in-from-bottom-2 duration-300' },
                             h(
                                 'h3',
-                                { className: `text-[26px] sm:text-[32px] leading-tight font-bold tracking-tight truncate ${kpi.forecastStatus?.isMissing ? 'text-[#ff9500]' : 'text-[#1d1d1f]'}` },
+                                { className: `apple-kpi-value ${kpi.forecastStatus?.isMissing ? 'text-[#ff9500]' : ''}` },
                                 kpi.forecast26 === 0 ? 'TBC' : `฿${(kpi.forecast26 || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
                             ),
                             h(
                                 'div',
-                                { className: 'flex items-center gap-1.5 mt-1' },
+                                { className: 'flex items-center gap-1.5 mt-1.5' },
                                 h(Sparkles, { className: 'w-3.5 h-3.5 text-[#32ade6] shrink-0' }),
                                 h(
                                     'span',
-                                    { className: 'text-xs text-[#86868b] font-medium tracking-wide truncate' },
-                                    'Data-Driven Projection',
+                                    { className: 'text-xs text-[#86868b] font-medium truncate apple-tabular' },
+                                    'Projection',
                                     kpi.forecastStatus && h(
                                         'span',
                                         { className: kpi.forecastStatus.isMissing ? 'text-[#ff9500] font-semibold ml-1' : 'text-[#34c759] font-semibold ml-1' },
@@ -217,19 +251,19 @@
                         )
                         : h(
                             'div',
-                            { className: 'flex flex-col justify-center h-[64px] sm:h-[72px]' },
+                            { className: 'flex flex-col justify-center' },
                             h(
                                 'button',
                                 {
                                     type: 'button',
                                     onClick: () => setShowForecast(true),
-                                    className: 'no-print flex items-center justify-center gap-2 text-sm font-medium text-[#86868b] hover:text-[#1d1d1f] transition-colors bg-[#f5f5f7] hover:bg-[#e8e8ed] px-4 py-2.5 rounded-[12px] w-full shadow-sm'
+                                    className: 'no-print flex items-center justify-center gap-2 text-sm font-semibold text-[#86868b] hover:text-[#1d1d1f] transition-colors bg-[#f5f5f7] hover:bg-[#e8e8ed] px-4 py-2.5 min-h-[44px] rounded-[12px] w-full border border-black/5'
                                 },
                                 h(Eye, { className: 'w-4 h-4' }),
-                                ' Tap to reveal'
+                                'Tap to reveal'
                             )
                         ))
-                    : h('div', { className: 'text-[26px] sm:text-[32px] font-semibold text-[#d1d1d6]' }, 'N/A')
+                    : h('div', { className: 'apple-kpi-value text-[#d1d1d6]' }, 'N/A')
             )
         );
     });
@@ -237,12 +271,12 @@
     const KPIPlanWidget = memo(function KPIPlanWidget({ kpi }) {
         return h(
             'div',
-            { className: `bg-white p-5 sm:p-6 rounded-[24px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-black/[0.04] flex flex-col justify-between h-full transition-shadow hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] animate-in fade-in zoom-in-95 duration-500 delay-200 ${kpi.plan27 === null ? 'opacity-60 grayscale' : ''}` },
+            { className: `apple-kpi-card animate-in fade-in zoom-in-95 duration-500 delay-200 ${kpi.plan27 === null ? 'opacity-60 grayscale' : ''}` },
             h(
                 'div',
-                { className: 'flex justify-between items-start mb-2' },
-                h('span', { className: 'text-xs font-semibold text-[#86868b] uppercase tracking-wider' }, 'Plan 2027'),
-                h('div', { className: 'bg-[#34c759]/10 p-2 rounded-full' }, h(Target, { className: 'w-4 h-4 text-[#34c759]' }))
+                { className: 'flex justify-between items-center mb-3 gap-2' },
+                h('span', { className: 'apple-kpi-label' }, 'Plan 2027'),
+                h('div', { className: 'bg-[#34c759]/10 p-2 rounded-full shrink-0' }, h(Target, { className: 'w-4 h-4 text-[#34c759]' }))
             ),
             h(
                 'div',
@@ -251,14 +285,14 @@
                     ? h(
                         React.Fragment,
                         null,
-                        h('h3', { className: 'text-[26px] sm:text-[32px] leading-tight font-bold text-[#1d1d1f] tracking-tight truncate' }, kpi.plan27 === 0 ? 'TBC' : `฿${(kpi.plan27 || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`),
+                        h('h3', { className: 'apple-kpi-value' }, kpi.plan27 === 0 ? 'TBC' : `฿${(kpi.plan27 || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`),
                         kpi.plan27 > 0 && h(
                             'div',
-                            { className: `text-xs sm:text-sm mt-1 font-medium flex items-center gap-1 ${kpi.growthPlan >= 0 ? 'text-[#34c759]' : 'text-[#ff3b30]'}` },
+                            { className: `text-xs sm:text-sm mt-1.5 font-semibold flex items-center gap-1 apple-tabular ${kpi.growthPlan >= 0 ? 'text-[#34c759]' : 'text-[#ff3b30]'}` },
                             `${kpi.growthPlan >= 0 ? '▲' : '▼'} ${Math.abs(kpi.growthPlan || 0).toFixed(1)}% vs Target 26`
                         )
                     )
-                    : h('div', { className: 'text-[26px] sm:text-[32px] font-semibold text-[#d1d1d6]' }, 'N/A')
+                    : h('div', { className: 'apple-kpi-value text-[#d1d1d6]' }, 'N/A')
             )
         );
     });
@@ -276,7 +310,7 @@
         const formatted = valInM < 1 ? `${(valInM || 0).toFixed(2)}M` : `${(valInM || 0).toFixed(1)}M`;
 
         if (!pointData || !pointData.isLatest || !pointData.insights) {
-            return h('text', { x: cx, y: cy, fill: '#86868b', textAnchor: 'middle', fontSize: 10, fontWeight: 600 }, formatted);
+            return h('text', { x: cx, y: cy, className: 'apple-chart-label', textAnchor: 'middle', fontSize: 10, fontWeight: 600 }, formatted);
         }
 
         const handleOpen = (e) => {
@@ -287,16 +321,17 @@
         return h(
             'g',
             { className: 'cursor-pointer', onClick: handleOpen },
-            h('rect', { x: cx - 48, y: cy - 38, width: 96, height: 58, fill: 'transparent' }),
-            h('text', { x: cx, y: cy - 5, fill: '#0071e3', textAnchor: 'middle', fontSize: 12, fontWeight: 800 }, formatted),
+            h('rect', { x: cx - 48, y: cy - 46, width: 96, height: 66, fill: 'transparent' }),
+            h('text', { x: cx, y: cy - 6, fill: '#409cff', textAnchor: 'middle', fontSize: 11, fontWeight: 700 }, formatted),
             h('circle', { cx: cx, cy: cy + 10, r: 5, fill: '#fff', stroke: '#0071e3', strokeWidth: 2.5 }),
             h('circle', { cx: cx, cy: cy + 10, r: 14, fill: '#0071e3', opacity: 0.3, className: 'no-print animate-ping', style: { transformOrigin: `${cx}px ${cy + 10}px`, animationDuration: '2s' } }),
-            h('rect', { x: cx - 45, y: cy - 35, width: 90, height: 16, rx: 8, fill: '#ff9500', opacity: 0.95, className: 'no-print' }),
-            h('text', { x: cx, y: cy - 24, fill: '#fff', textAnchor: 'middle', fontSize: 8, fontWeight: 700, className: 'no-print', style: { pointerEvents: 'none' } }, 'TAP FOR INSIGHTS')
+            h('rect', { x: cx - 45, y: cy - 42, width: 90, height: 17, rx: 8.5, fill: '#ff9500', opacity: 0.96, className: 'no-print' }),
+            h('text', { x: cx, y: cy - 30.5, fill: '#fff', textAnchor: 'middle', fontSize: 8, fontWeight: 700, className: 'no-print', style: { pointerEvents: 'none' } }, 'TAP FOR INSIGHTS')
         );
     });
 
     const TrendChartWidget = memo(function TrendChartWidget({ trendChartData, show2025Trend, setShow2025Trend, yAxisTicks }) {
+        const theme = useAppleTheme();
         const [selectedInsight, setSelectedInsight] = useState(null);
         const [showProjection, setShowProjection] = useState(true);
 
@@ -374,7 +409,7 @@
                         { width: '100%', height: '100%' },
                         h(
                             ComposedChart,
-                            { data: trendChartData || [], margin: { top: 28, right: 16, left: -20, bottom: 0 } },
+                            { data: trendChartData || [], margin: { top: 44, right: 16, left: -12, bottom: 0 } },
                             h(
                                 'defs',
                                 null,
@@ -385,27 +420,27 @@
                                     h('stop', { offset: '95%', stopColor: '#0071e3', stopOpacity: 0 })
                                 )
                             ),
-                            h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: '#e5e5ea' }),
-                            h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, axisLine: false, tickLine: false }),
+                            h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: theme.gridStroke }),
+                            h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, axisLine: false, tickLine: false }),
                             h(YAxis, {
                                 domain: [0, yAxisTicks[yAxisTicks.length - 1] || 'auto'],
                                 ticks: yAxisTicks,
-                                tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' },
+                                tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText },
                                 tickFormatter: (v) => `${((v || 0) / 1000000).toFixed(0)}M`,
                                 axisLine: false,
                                 tickLine: false
                             }),
                             h(Tooltip, {
-                                cursor: { fill: '#f5f5f7', strokeWidth: 1, stroke: '#e5e5ea', strokeDasharray: '3 3' },
-                                contentStyle: { borderRadius: '12px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 4px 14px rgba(0,0,0,0.1)', fontSize: '12px', fontWeight: '500', backgroundColor: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(10px)' },
+                                cursor: { fill: theme.cursorFill, strokeWidth: 1, stroke: theme.cursorStroke, strokeDasharray: '3 3' },
+                                contentStyle: theme.tooltipStyle,
                                 formatter: (v, name) => [`฿${((v || 0) / 1000000).toFixed(2)}M`, name === 'proj26' ? '2026 Projection' : (name === 'sales26' ? '2026 Actual' : '2025 Actual')]
                             }),
-                            h(Legend, { wrapperStyle: { fontSize: '12px', fontWeight: '500', color: '#86868b' } }),
-                            show2025Trend && h(Line, { type: 'monotone', dataKey: 'sales25', name: '2025 Actual', stroke: '#86868b', strokeWidth: 2, strokeDasharray: '5 5', dot: { r: 2, fill: '#86868b' }, activeDot: { r: 4, strokeWidth: 0 } }),
-                            showProjection && h(Line, { type: 'monotone', dataKey: 'proj26', name: '2026 Projection', stroke: '#ff9500', strokeWidth: 2.5, strokeDasharray: '6 4', dot: { r: 2, fill: '#ff9500' }, activeDot: { r: 4, strokeWidth: 0 } }),
+                            h(Legend, { wrapperStyle: theme.legendStyle }),
+                            show2025Trend && h(Line, { type: 'monotone', dataKey: 'sales25', name: '2025 Actual', stroke: theme.prevYearStroke, strokeWidth: 2, strokeDasharray: '5 5', dot: { r: 2, fill: theme.prevYearStroke }, activeDot: { r: 4, strokeWidth: 0 } }),
+                            showProjection && h(Line, { type: 'monotone', dataKey: 'proj26', name: '2026 Projection', stroke: theme.projectionStroke, strokeWidth: 2.5, strokeDasharray: '6 4', dot: { r: 2, fill: theme.projectionStroke }, activeDot: { r: 4, strokeWidth: 0 } }),
                             h(
                                 Area,
-                                { type: 'monotone', dataKey: 'sales26', name: '2026 Actual', stroke: '#0071e3', strokeWidth: 3, fillOpacity: 1, fill: 'url(#color26)', dot: { r: 3, fill: '#0071e3' }, activeDot: { r: 5, strokeWidth: 0 } },
+                                { type: 'monotone', dataKey: 'sales26', name: '2026 Actual', stroke: theme.actualStroke, strokeWidth: 3, fillOpacity: 1, fill: 'url(#color26)', dot: { r: 3, fill: theme.actualStroke }, activeDot: { r: 5, strokeWidth: 0 } },
                                 h(LabelList, { dataKey: 'sales26', position: 'top', content: (props) => h(TrendInsightAnnotation, { ...props, data: trendChartData, onInsightClick: setSelectedInsight }) })
                             )
                         )
@@ -423,7 +458,7 @@
                     },
                     h(
                         'div',
-                        { className: 'bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden border border-black/10 flex flex-col animate-in zoom-in-95 duration-200' },
+                        { className: 'apple-modal-sheet rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-200' },
                         h(
                             'div',
                             { className: 'p-5 border-b border-black/5 flex justify-between items-start bg-[#f5f5f7]/60' },
@@ -533,6 +568,7 @@
     });
 
     const ChannelMixWidget = memo(function ChannelMixWidget({ channelMix, kpi }) {
+        const theme = useAppleTheme();
         const safeMix = channelMix || [];
         return h(
             'div',
@@ -554,7 +590,7 @@
                         ),
                         h(Tooltip, {
                             formatter: (v) => `฿${(v || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
-                            contentStyle: { fontWeight: '500', borderRadius: '12px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 4px 14px rgba(0,0,0,0.1)', backgroundColor: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(10px)' }
+                            contentStyle: theme.tooltipStyle
                         })
                     )
                 ),
@@ -596,6 +632,7 @@
     });
 
     const CategoryTrendWidget = memo(function CategoryTrendWidget({ filteredData, monthsList }) {
+        const theme = useAppleTheme();
         const { chartData, activeGroups } = useMemo(() => {
             const monthlyMap = {};
             const groupTotals = {};
@@ -673,21 +710,21 @@
                                 h(
                                     'linearGradient',
                                     { id: 'colorTotalTrend', x1: '0', y1: '0', x2: '0', y2: '1' },
-                                    h('stop', { offset: '5%', stopColor: '#1d1d1f', stopOpacity: 0.1 }),
-                                    h('stop', { offset: '95%', stopColor: '#1d1d1f', stopOpacity: 0 })
+                                    h('stop', { offset: '5%', stopColor: theme.totalStroke, stopOpacity: 0.14 }),
+                                    h('stop', { offset: '95%', stopColor: theme.totalStroke, stopOpacity: 0 })
                                 )
                             ),
-                            h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: '#e5e5ea' }),
-                            h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, axisLine: false, tickLine: false }),
-                            h(YAxis, { yAxisId: 'left', tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, tickFormatter: (v) => `${((v || 0) / 1000000).toFixed(0)}M`, axisLine: false, tickLine: false }),
-                            h(YAxis, { yAxisId: 'right', orientation: 'right', tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, tickFormatter: (v) => `${((v || 0) / 1000000).toFixed(0)}M`, axisLine: false, tickLine: false }),
+                            h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: theme.gridStroke }),
+                            h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, axisLine: false, tickLine: false }),
+                            h(YAxis, { yAxisId: 'left', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, tickFormatter: (v) => `${((v || 0) / 1000000).toFixed(0)}M`, axisLine: false, tickLine: false }),
+                            h(YAxis, { yAxisId: 'right', orientation: 'right', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, tickFormatter: (v) => `${((v || 0) / 1000000).toFixed(0)}M`, axisLine: false, tickLine: false }),
                             h(Tooltip, {
-                                cursor: { stroke: '#e5e5ea', strokeDasharray: '3 3' },
-                                contentStyle: { borderRadius: '12px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 4px 14px rgba(0,0,0,0.1)', fontSize: '12px', fontWeight: '500', backgroundColor: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(10px)' },
+                                cursor: { stroke: theme.cursorStroke, strokeDasharray: '3 3' },
+                                contentStyle: theme.tooltipStyle,
                                 formatter: (v) => `฿${((v || 0) / 1000000).toFixed(2)}M`
                             }),
-                            h(Legend, { wrapperStyle: { fontSize: '11px', fontWeight: '500', color: '#86868b' } }),
-                            h(Area, { yAxisId: 'right', type: 'monotone', dataKey: 'Total', name: 'Total Sales', fill: 'url(#colorTotalTrend)', stroke: '#1d1d1f', strokeDasharray: '5 5', strokeWidth: 2, dot: { r: 2, fill: '#1d1d1f' }, activeDot: { r: 4, strokeWidth: 0 }, connectNulls: false }),
+                            h(Legend, { wrapperStyle: { ...theme.legendStyle, fontSize: '11px' } }),
+                            h(Area, { yAxisId: 'right', type: 'monotone', dataKey: 'Total', name: 'Total Sales', fill: 'url(#colorTotalTrend)', stroke: theme.totalStroke, strokeDasharray: '5 5', strokeWidth: 2, dot: { r: 2, fill: theme.totalStroke }, activeDot: { r: 4, strokeWidth: 0 }, connectNulls: false }),
                             activeGroups.map((g) => h(Line, {
                                 key: g,
                                 yAxisId: 'left',
@@ -708,6 +745,7 @@
     });
 
     const SubProductAnalysisWidget = memo(function SubProductAnalysisWidget({ filteredData, valid2026Months, monthsList }) {
+        const theme = useAppleTheme();
         const [drillDownPath, setDrillDownPath] = useState(null);
         const [activeSub, setActiveSub] = useState(null);
         const [activeSku, setActiveSku] = useState(null);
@@ -1010,12 +1048,12 @@
                                             h('stop', { offset: '95%', stopColor: '#30b0c7', stopOpacity: 0 })
                                         )
                                     ),
-                                    h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: '#e5e5ea' }),
-                                    h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, axisLine: false, tickLine: false }),
-                                    h(YAxis, { domain: [0, yAxisTicks[yAxisTicks.length - 1] || 'auto'], ticks: yAxisTicks, tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, tickFormatter: (v) => `${((v || 0) / 1000000).toFixed(1)}M`, axisLine: false, tickLine: false }),
+                                    h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: theme.gridStroke }),
+                                    h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, axisLine: false, tickLine: false }),
+                                    h(YAxis, { domain: [0, yAxisTicks[yAxisTicks.length - 1] || 'auto'], ticks: yAxisTicks, tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, tickFormatter: (v) => `${((v || 0) / 1000000).toFixed(1)}M`, axisLine: false, tickLine: false }),
                                     h(Tooltip, {
-                                        cursor: { fill: '#f5f5f7', strokeWidth: 1, stroke: '#e5e5ea', strokeDasharray: '3 3' },
-                                        contentStyle: { borderRadius: '12px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 4px 14px rgba(0,0,0,0.1)', fontSize: '12px', fontWeight: '500', backgroundColor: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(10px)' },
+                                        cursor: { fill: theme.cursorFill, strokeWidth: 1, stroke: theme.cursorStroke, strokeDasharray: '3 3' },
+                                        contentStyle: theme.tooltipStyle,
                                         formatter: (v) => `฿${((v || 0) / 1000000).toFixed(2)}M`
                                     }),
                                     h(
@@ -1023,7 +1061,7 @@
                                         { type: 'monotone', dataKey: 'sales26', name: '2026 Sales', stroke: '#30b0c7', strokeWidth: 3, fillOpacity: 1, fill: 'url(#colorDeepDive)', dot: { r: 4, fill: '#30b0c7' }, activeDot: { r: 6, strokeWidth: 0 } },
                                         h(LabelList, { dataKey: 'sales26', position: 'top', content: renderCustomLabel })
                                     ),
-                                    show2025Trend && h(Line, { type: 'monotone', dataKey: 'sales25', name: '2025 Sales', stroke: '#86868b', strokeWidth: 2, strokeDasharray: '5 5', dot: { r: 4, fill: '#86868b' }, activeDot: { r: 6, strokeWidth: 0 } })
+                                    show2025Trend && h(Line, { type: 'monotone', dataKey: 'sales25', name: '2025 Sales', stroke: theme.prevYearStroke, strokeWidth: 2, strokeDasharray: '5 5', dot: { r: 4, fill: theme.prevYearStroke }, activeDot: { r: 6, strokeWidth: 0 } })
                                 )
                             )
                             : h('div', { className: 'h-full flex items-center justify-center text-[#86868b] font-medium text-sm' }, 'No trend data available')

@@ -100,10 +100,7 @@
             isMountedRef.current = true;
             let resizeTimer;
             const handleResize = () => {
-                clearTimeout(resizeTimer);
-                resizeTimer = setTimeout(() => {
-                    if (window.innerWidth < 1024) setIsSidebarOpen(false);
-                }, 150);
+                if (window.innerWidth < 1024) setIsSidebarOpen(false);
             };
             window.addEventListener('resize', handleResize);
             return () => {
@@ -195,6 +192,24 @@
         const [filesStatus, setFilesStatus] = useState(() => buildInitialFilesStatus('pending'));
         const [uploadTab, setUploadTab] = useState('DACARE');
         const [isDataReady, setIsDataReady] = useState(false);
+
+        useEffect(() => {
+            if (typeof window === 'undefined') return undefined;
+            const handleGlobalKeys = (e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+                    e.preventDefault();
+                    setIsSidebarOpen((prev) => !prev);
+                } else if (e.key === 'Escape') {
+                    if (showUpdateLog) setShowUpdateLog(false);
+                    else if (showPasswordModal) setShowPasswordModal(false);
+                    else if (showUpload) setShowUpload(false);
+                    else if (isMobileFilterOpen) setIsMobileFilterOpen(false);
+                    else if (window.innerWidth < 1024 && isSidebarOpen) setIsSidebarOpen(false);
+                }
+            };
+            window.addEventListener('keydown', handleGlobalKeys);
+            return () => window.removeEventListener('keydown', handleGlobalKeys);
+        }, [showUpdateLog, showPasswordModal, showUpload, isMobileFilterOpen, isSidebarOpen]);
 
         // Keep URL query parameters synchronized with active filters & tab (Shareable View Links)
         useEffect(() => {
@@ -564,37 +579,45 @@
                 className: 'no-print fixed inset-0 bg-black/40 backdrop-blur-sm z-40 lg:hidden animate-in fade-in duration-200',
                 onClick: () => setIsSidebarOpen(false)
             }),
-            // Adaptive Left Sidebar
+            // Adaptive Left Sidebar (Liquid Glass Functional Layer)
             h(
                 'aside',
-                { className: `no-print fixed lg:relative inset-y-0 left-0 w-[280px] bg-white/95 backdrop-blur-xl border-r border-black/5 flex flex-col justify-between shrink-0 z-50 lg:z-40 shadow-[4px_0_24px_rgba(0,0,0,0.06)] lg:shadow-[4px_0_24px_rgba(0,0,0,0.02)] transition-all duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0 lg:ml-0' : '-translate-x-full lg:-ml-[280px]'}` },
+                {
+                    'aria-label': 'Primary Navigation',
+                    className: `no-print apple-sidebar apple-glass-chrome fixed lg:relative inset-y-0 left-0 border-r flex flex-col justify-between shrink-0 z-50 lg:z-40 shadow-[4px_0_24px_rgba(0,0,0,0.06)] lg:shadow-none transition-all duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0 lg:ml-0' : '-translate-x-full apple-sidebar-closed pointer-events-none lg:pointer-events-auto'}`
+                },
                 h(
                     'div',
                     { className: 'flex flex-col h-full' },
                     h(
                         'div',
-                        { className: 'p-5 sm:p-6 border-b border-black/5 flex items-center justify-between' },
+                        { className: 'px-5 py-4 border-b border-black/5 flex items-center justify-between' },
                         h(
                             'div',
                             { className: 'flex items-center gap-3' },
-                            h('div', { className: 'bg-[#0071e3] p-2.5 rounded-xl shadow-[0_2px_8px_rgba(0,113,227,0.3)]' }, h(Activity, { className: 'w-6 h-6 text-white' })),
+                            h('div', { className: 'bg-[#0071e3] p-2 rounded-xl shadow-[0_2px_8px_rgba(0,113,227,0.28)]' }, h(Activity, { className: 'w-5 h-5 text-white' })),
                             h(
                                 'div',
                                 null,
-                                h('h1', { className: 'text-sm font-extrabold text-[#1d1d1f] leading-tight tracking-tight' }, 'NPD Performance'),
-                                h('p', { className: 'text-[11px] text-[#0071e3] font-bold tracking-wider uppercase mt-0.5' }, 'Dashboard 2026')
+                                h('h1', { className: 'apple-display-title text-sm leading-tight' }, 'NPD Performance'),
+                                h('p', { className: 'text-[11px] text-[#0071e3] font-semibold tracking-wide mt-0.5' }, 'Dashboard 2026')
                             )
                         ),
                         h(
                             'button',
-                            { type: 'button', onClick: () => setIsSidebarOpen(false), className: 'lg:hidden p-2 rounded-full bg-[#f5f5f7] text-[#86868b] hover:text-[#1d1d1f]' },
+                            {
+                                type: 'button',
+                                onClick: () => setIsSidebarOpen(false),
+                                'aria-label': 'Close Sidebar',
+                                className: 'lg:hidden p-2 rounded-full bg-[#f5f5f7] text-[#86868b] hover:text-[#1d1d1f]'
+                            },
                             h(X, { className: 'w-4 h-4' })
                         )
                     ),
                     h(
                         'nav',
-                        { className: 'flex-1 overflow-y-auto py-5 sm:py-6 px-4 space-y-2 custom-scrollbar' },
-                        h('div', { className: 'text-[10px] font-extrabold text-[#86868b] uppercase tracking-wider mb-3 px-2' }, 'Main Menu'),
+                        { className: 'flex-1 overflow-y-auto py-4 px-3 space-y-1 custom-scrollbar' },
+                        h('div', { className: 'text-[11px] font-semibold text-[#86868b] uppercase tracking-wider mb-2 px-3' }, 'Main Menu'),
                         tabs.map((tab) => {
                             const isActive = activeTab === tab.id;
                             return h(
@@ -602,47 +625,70 @@
                                 {
                                     key: tab.id,
                                     type: 'button',
+                                    'aria-current': isActive ? 'page' : undefined,
                                     onClick: () => handleTabClick(tab.id),
-                                    className: `w-full flex items-center gap-3.5 px-4 py-3.5 min-h-[46px] text-sm font-semibold rounded-[14px] transition-all duration-200 group relative overflow-hidden ${isActive ? 'text-[#0071e3] bg-[#0071e3]/10 shadow-sm' : 'text-[#86868b] hover:bg-[#f5f5f7] hover:text-[#1d1d1f]'}`
+                                    className: `apple-nav-item ${isActive ? 'is-active' : ''}`
                                 },
-                                isActive && h('div', { className: 'absolute left-0 top-1/2 -translate-y-1/2 w-1 h-1/2 bg-[#0071e3] rounded-r-full' }),
-                                React.cloneElement(tab.icon, { className: `w-5 h-5 transition-transform shrink-0 ${isActive ? 'scale-110' : 'group-hover:scale-110'}` }),
+                                React.cloneElement(tab.icon, { className: 'w-4 h-4 shrink-0' }),
                                 h('span', { className: 'truncate' }, tab.label)
                             );
                         })
                     ),
                     h(
                         'div',
-                        { className: 'p-5 border-t border-black/5 bg-[#f5f5f7]/50 flex flex-col gap-2.5 pb-safe' },
+                        { className: 'p-4 border-t border-black/5 flex flex-col gap-2 pb-safe' },
                         h(
-                            'button',
-                            {
-                                type: 'button',
-                                onClick: () => syncAllData({ silent: false }),
-                                disabled: isSyncing || isBackgroundRefreshing,
-                                className: `w-full flex justify-center items-center gap-2 text-white px-5 py-3.5 min-h-[46px] rounded-[14px] text-sm font-bold transition-all shadow-md group ${(isSyncing || isBackgroundRefreshing) ? 'bg-[#0071e3]/70 cursor-not-allowed' : 'bg-[#1d1d1f] hover:bg-black active:scale-95'}`
-                            },
-                            h(RefreshCw, { className: `w-4 h-4 ${(isSyncing || isBackgroundRefreshing) ? 'animate-spin' : 'group-hover:rotate-180 transition-transform duration-500'}` }),
-                            isSyncing ? 'Syncing Data...' : (isBackgroundRefreshing ? 'Refreshing Live...' : 'Sync Data')
-                        ),
-                        (formattedLastSync || isBackgroundRefreshing) && h(
                             'div',
-                            { className: 'flex items-center justify-center gap-1.5 text-[11px] text-[#86868b] font-medium px-2.5 py-1.5 rounded-[10px] bg-white/80 border border-black/5' },
-                            isBackgroundRefreshing
-                                ? h(React.Fragment, null, h(RefreshCw, { className: 'w-3 h-3 text-[#0071e3] animate-spin shrink-0' }), h('span', { className: 'text-[#0071e3] font-semibold truncate' }, 'Updating in background...'))
-                                : h(React.Fragment, null, h(Clock, { className: 'w-3 h-3 text-[#34c759] shrink-0' }), h('span', { className: 'truncate' }, `Synced: ${formattedLastSync}`))
+                            { className: 'flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] bg-[#f5f5f7] border border-black/5' },
+                            h(
+                                'button',
+                                {
+                                    type: 'button',
+                                    onClick: () => setShowUpload(true),
+                                    className: 'flex items-center gap-2 min-w-0 text-left flex-1',
+                                    title: 'View Google Sheets sync details'
+                                },
+                                h('span', {
+                                    className: `w-2 h-2 rounded-full shrink-0 ${
+                                        (isSyncing || isBackgroundRefreshing)
+                                            ? 'bg-[#0071e3] animate-pulse'
+                                            : (syncErrorGroups.length > 0 ? 'bg-[#ff3b30]' : 'bg-[#34c759]')
+                                    }`
+                                }),
+                                h(
+                                    'span',
+                                    { className: 'text-[11px] font-medium text-[#86868b] truncate' },
+                                    isSyncing
+                                        ? 'Syncing data...'
+                                        : (isBackgroundRefreshing
+                                            ? 'Refreshing live...'
+                                            : (formattedLastSync ? `Synced: ${formattedLastSync}` : 'Ready to sync'))
+                                )
+                            ),
+                            h(
+                                'button',
+                                {
+                                    type: 'button',
+                                    onClick: () => syncAllData({ silent: false }),
+                                    disabled: isSyncing || isBackgroundRefreshing,
+                                    'aria-label': 'Sync Data',
+                                    title: 'Refresh data from Google Sheets',
+                                    className: 'p-1.5 rounded-lg hover:bg-[#e8e8ed] text-[#86868b] hover:text-[#1d1d1f] transition-colors shrink-0'
+                                },
+                                h(RefreshCw, { className: `w-3.5 h-3.5 ${(isSyncing || isBackgroundRefreshing) ? 'animate-spin text-[#0071e3]' : ''}` })
+                            )
                         ),
                         h(
                             'button',
                             {
                                 type: 'button',
                                 onClick: () => setShowUpdateLog(true),
-                                className: 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-[12px] bg-white hover:bg-[#e8e8ed]/70 border border-black/5 text-xs font-semibold text-[#1d1d1f] transition-all shadow-sm group'
+                                className: 'w-full flex items-center justify-between px-3 py-2 rounded-[12px] bg-white hover:bg-[#e8e8ed]/70 border border-black/5 text-xs font-semibold text-[#1d1d1f] transition-all group'
                             },
                             h('span', { className: 'flex items-center gap-2' }, h(History, { className: 'w-3.5 h-3.5 text-[#0071e3] group-hover:rotate-[-20deg] transition-transform' }), h('span', null, 'Update Log')),
-                            h('span', { className: 'flex items-center gap-1.5' }, h('span', { className: 'text-[10px] font-extrabold text-[#0071e3] bg-[#0071e3]/10 px-2 py-0.5 rounded-full' }, UPDATE_LOGS[0].version), h(ChevronRight, { className: 'w-3.5 h-3.5 text-[#86868b]' }))
+                            h('span', { className: 'flex items-center gap-1.5' }, h('span', { className: 'text-[11px] font-bold text-[#0071e3] bg-[#0071e3]/10 px-2 py-0.5 rounded-full' }, UPDATE_LOGS[0].version), h(ChevronRight, { className: 'w-3.5 h-3.5 text-[#86868b]' }))
                         ),
-                        h('div', { className: 'text-center text-[10px] text-[#86868b] font-medium pt-0.5' }, `Developed by NPD Team • Updated ${UPDATE_LOGS[0].date}`)
+                        h('div', { className: 'text-center text-[11px] text-[#86868b] font-medium pt-0.5' }, `NPD Team • ${UPDATE_LOGS[0].date}`)
                     )
                 )
             ),
@@ -652,35 +698,68 @@
                 { className: 'app-main-wrapper flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f5f5f7] relative' },
                 h(
                     'header',
-                    { className: 'no-print bg-white/85 backdrop-blur-xl border-b border-black/5 sticky top-0 z-30 shadow-[0_4px_24px_rgba(0,0,0,0.02)] shrink-0 transition-opacity duration-300' },
+                    { className: 'no-print apple-glass-chrome border-b sticky top-0 z-30 shrink-0 transition-opacity duration-300' },
                     h(
                         'div',
-                        { className: 'px-4 sm:px-6 lg:px-8 py-3 sm:py-4 lg:py-5 flex flex-col xl:flex-row justify-between items-stretch xl:items-center gap-3 sm:gap-4' },
+                        { className: 'px-4 sm:px-6 lg:px-8 pt-3 pb-2.5 flex flex-col gap-2.5' },
                         h(
                             'div',
-                            { className: 'flex items-center justify-between gap-2' },
+                            { className: 'flex items-center justify-between gap-3 min-w-0' },
                             h(
                                 'div',
-                                { className: 'flex items-center gap-2.5 sm:gap-3.5 min-w-0' },
+                                { className: 'flex items-center gap-2.5 sm:gap-3 min-w-0' },
                                 h(
                                     'button',
                                     {
                                         type: 'button',
                                         onClick: () => setIsSidebarOpen(!isSidebarOpen),
-                                        className: 'p-2.5 min-w-[42px] min-h-[42px] flex items-center justify-center hover:bg-[#e8e8ed] rounded-xl transition-colors text-[#86868b] hover:text-[#1d1d1f] shrink-0',
-                                        title: 'Toggle Sidebar'
+                                        'aria-label': 'Toggle Sidebar',
+                                        'aria-expanded': isSidebarOpen,
+                                        className: 'p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-[#e8e8ed] rounded-xl transition-colors text-[#86868b] hover:text-[#1d1d1f] shrink-0',
+                                        title: 'Toggle Sidebar (Ctrl+\\)'
                                     },
                                     h(Menu, { className: 'w-5 h-5' })
                                 ),
                                 h(
                                     'h2',
-                                    { className: 'text-base sm:text-xl lg:text-[22px] font-extrabold text-[#1d1d1f] tracking-tight flex items-center gap-2.5 truncate' },
+                                    { className: 'apple-display-title text-base sm:text-xl lg:text-[22px] flex items-center gap-2.5 min-w-0' },
                                     h(
                                         'div',
-                                        { className: 'bg-[#f5f5f7] p-2 rounded-xl text-[#1d1d1f] hidden sm:flex shrink-0' },
-                                        activeTabMeta?.icon ? React.cloneElement(activeTabMeta.icon, { className: 'w-5 h-5 lg:w-6 lg:h-6' }) : null
+                                        { className: 'bg-[#f5f5f7] p-2 rounded-xl text-[#0071e3] hidden sm:flex shrink-0 border border-black/5' },
+                                        activeTabMeta?.icon ? React.cloneElement(activeTabMeta.icon, { className: 'w-5 h-5' }) : null
                                     ),
                                     h('span', { className: 'truncate' }, activeTabMeta?.label)
+                                )
+                            ),
+                            h(
+                                'div',
+                                { className: 'hidden md:flex items-center gap-2 shrink-0' },
+                                h(
+                                    'button',
+                                    {
+                                        type: 'button',
+                                        onClick: handleShareView,
+                                        title: 'Copy shareable link with current tab & filters',
+                                        className: `flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 min-h-[38px] rounded-xl border transition-all ${
+                                            copiedLink
+                                                ? 'bg-[#34c759]/15 text-[#34c759] border-[#34c759]/30 shadow-sm'
+                                                : 'bg-white hover:bg-[#e8e8ed] text-[#1d1d1f] border-black/10 shadow-sm active:scale-95'
+                                        }`
+                                    },
+                                    copiedLink
+                                        ? h(React.Fragment, null, h(Check, { className: 'w-3.5 h-3.5' }), ' Copied Link')
+                                        : h(React.Fragment, null, h(Share2, { className: 'w-3.5 h-3.5 text-[#0071e3]' }), ' Share View')
+                                ),
+                                h(
+                                    'button',
+                                    {
+                                        type: 'button',
+                                        onClick: handlePrintReport,
+                                        title: 'Print or Save Executive A4 Landscape PDF',
+                                        className: 'flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 min-h-[38px] rounded-xl bg-white hover:bg-[#e8e8ed] text-[#1d1d1f] border border-black/10 shadow-sm transition-all active:scale-95'
+                                    },
+                                    h(Printer, { className: 'w-3.5 h-3.5 text-[#1d1d1f]' }),
+                                    ' Print / PDF'
                                 )
                             ),
                             h(
@@ -691,14 +770,15 @@
                                     {
                                         type: 'button',
                                         onClick: handleShareView,
+                                        'aria-label': 'Share View Link',
                                         title: 'Copy Shareable View Link',
-                                        className: `p-2.5 min-h-[42px] rounded-xl text-xs font-bold flex items-center justify-center transition-colors ${copiedLink ? 'bg-[#34c759]/15 text-[#34c759]' : 'bg-[#e8e8ed] text-[#1d1d1f]'}`
+                                        className: `p-2.5 min-h-[42px] min-w-[42px] rounded-xl text-xs font-bold flex items-center justify-center transition-colors ${copiedLink ? 'bg-[#34c759]/15 text-[#34c759]' : 'bg-[#e8e8ed] text-[#1d1d1f]'}`
                                     },
                                     copiedLink ? h(Check, { className: 'w-4 h-4' }) : h(Share2, { className: 'w-4 h-4' })
                                 ),
                                 activeFilterCount > 0 && h(
                                     'button',
-                                    { type: 'button', onClick: handleResetAllFilters, className: 'p-2.5 min-h-[42px] rounded-xl bg-[#ff3b30]/10 text-[#ff3b30] text-xs font-bold flex items-center justify-center', title: 'Reset Filters' },
+                                    { type: 'button', onClick: handleResetAllFilters, 'aria-label': 'Reset Filters', className: 'p-2.5 min-h-[42px] min-w-[42px] rounded-xl bg-[#ff3b30]/10 text-[#ff3b30] text-xs font-bold flex items-center justify-center', title: 'Reset Filters' },
                                     h(X, { className: 'w-4 h-4' })
                                 ),
                                 h(
@@ -710,28 +790,32 @@
                                     },
                                     h(SlidersHorizontal, { className: 'w-4 h-4' }),
                                     h('span', null, 'Filters'),
-                                    activeFilterCount > 0 && h('span', { className: 'bg-white text-[#0071e3] text-[10px] font-extrabold px-1.5 py-0.5 rounded-full' }, activeFilterCount)
+                                    activeFilterCount > 0 && h('span', { className: 'bg-white text-[#0071e3] text-[11px] font-extrabold px-1.5 py-0.5 rounded-full' }, activeFilterCount)
                                 )
                             )
                         ),
                         h(
                             'div',
-                            { className: 'flex overflow-x-auto md:flex-wrap no-scrollbar bg-[#e3e3e8] rounded-[14px] p-1 sm:p-1.5 gap-1 sm:gap-1.5 shadow-inner' },
-                            ['ALL', ...GROUP_ORDER].map((group) => h(
-                                'button',
-                                {
-                                    key: group,
-                                    type: 'button',
-                                    onClick: () => toggleGroup(group),
-                                    className: `px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-[10px] transition-all shrink-0 ${selectedGroups.includes(group) ? 'bg-white text-[#1d1d1f] shadow-[0_2px_8px_rgba(0,0,0,0.12)]' : 'text-[#86868b] hover:text-[#1d1d1f] hover:bg-black/5'}`
-                                },
-                                group
-                            ))
+                            { className: 'apple-segmented-rail no-scrollbar w-max', role: 'group', 'aria-label': 'Portfolio Group Filter' },
+                            ['ALL', ...GROUP_ORDER].map((group) => {
+                                const isSel = selectedGroups.includes(group);
+                                return h(
+                                    'button',
+                                    {
+                                        key: group,
+                                        type: 'button',
+                                        'aria-pressed': isSel,
+                                        onClick: () => toggleGroup(group),
+                                        className: `apple-segmented-item ${isSel ? 'is-active' : ''}`
+                                    },
+                                    group
+                                );
+                            })
                         )
                     ),
                     h(
                         'div',
-                        { className: `hidden md:flex bg-[#f5f5f7]/60 border-t border-black/5 py-3 px-6 lg:px-8 flex-wrap gap-2.5 lg:gap-3 items-center transition-opacity duration-300 ${isPending ? 'opacity-50' : 'opacity-100'}` },
+                        { className: `hidden md:flex apple-glass-subbar border-t py-2.5 px-6 lg:px-8 flex-wrap gap-2.5 lg:gap-3 items-center transition-opacity duration-300 ${isPending ? 'opacity-50' : 'opacity-100'}` },
                         h('span', { className: 'text-xs font-extrabold text-[#86868b] flex items-center gap-1.5 tracking-wider mr-0.5' }, h(Filter, { className: 'w-4 h-4' }), ' FILTERS:'),
                         h(FilterDropdown, { label: 'Product', value: filterSubProduct, options: [{ val: 'All', group: null }, ...availableSubProducts], onChange: handleFilterChange(setFilterSubProduct), icon: h(ShoppingBag) }),
                         h(FilterDropdown, { label: 'Channel', value: filterChannel, options: ['All', ...availableChannels], onChange: handleFilterChange(setFilterChannel), icon: h(Users) }),
@@ -759,37 +843,6 @@
                             { type: 'button', onClick: handleResetAllFilters, className: 'text-xs text-[#ff3b30] hover:text-white font-bold flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-xl bg-[#ff3b30]/10 hover:bg-[#ff3b30] transition-colors shadow-sm' },
                             h(X, { className: 'w-3.5 h-3.5' }),
                             ' Clear'
-                        ),
-                        h(
-                            'div',
-                            { className: 'ml-auto flex items-center gap-2' },
-                            h(
-                                'button',
-                                {
-                                    type: 'button',
-                                    onClick: handleShareView,
-                                    title: 'Copy shareable link with current tab & filters',
-                                    className: `flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 min-h-[38px] rounded-xl border transition-all ${
-                                        copiedLink
-                                            ? 'bg-[#34c759]/15 text-[#34c759] border-[#34c759]/30 shadow-sm'
-                                            : 'bg-white hover:bg-[#e8e8ed] text-[#1d1d1f] border-black/10 shadow-sm active:scale-95'
-                                    }`
-                                },
-                                copiedLink
-                                    ? h(React.Fragment, null, h(Check, { className: 'w-3.5 h-3.5' }), ' Copied Link')
-                                    : h(React.Fragment, null, h(Share2, { className: 'w-3.5 h-3.5 text-[#0071e3]' }), ' Share View')
-                            ),
-                            h(
-                                'button',
-                                {
-                                    type: 'button',
-                                    onClick: handlePrintReport,
-                                    title: 'Print or Save Executive A4 Landscape PDF',
-                                    className: 'flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 min-h-[38px] rounded-xl bg-white hover:bg-[#e8e8ed] text-[#1d1d1f] border border-black/10 shadow-sm transition-all active:scale-95'
-                                },
-                                h(Printer, { className: 'w-3.5 h-3.5 text-[#1d1d1f]' }),
-                                ' Print / PDF'
-                            )
                         )
                     )
                 ),
@@ -909,10 +962,10 @@
                                 activeTab === 'Overview' && h(
                                     'div',
                                     { className: 'space-y-5 sm:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both' },
+                                    h(SafeWidget, null, h(PortfolioSummaryWidget, { selectedGroups, toggleGroup })),
                                     h(
                                         'div',
-                                        { className: 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 sm:gap-6' },
-                                        h(SafeWidget, null, h(PortfolioSummaryWidget, { selectedGroups, toggleGroup })),
+                                        { className: 'apple-kpi-grid' },
                                         h(SafeWidget, null, h(KPIYTDWidget, { kpi })),
                                         h(SafeWidget, null, h(KPITargetWidget, { kpi })),
                                         h(SafeWidget, null, h(KPIForecastWidget, { kpi, showForecast, setShowForecast })),
@@ -960,15 +1013,44 @@
                             ),
                         h('footer', { className: 'w-full text-center mt-12 pb-6 text-[#86868b] font-medium text-xs sm:text-sm' }, 'NPD Performance Insights © 2026')
                     )
+                ),
+                // Mobile Bottom Liquid Glass Tab Bar (< 1024px)
+                h(
+                    'nav',
+                    { className: 'no-print apple-mobile-tabbar', 'aria-label': 'Mobile Navigation' },
+                    [
+                        { id: 'Overview', short: 'Overview', icon: LayoutDashboard },
+                        { id: 'Core', short: 'Portfolio', icon: Package },
+                        { id: 'Distribution', short: 'Channels', icon: MapPin },
+                        { id: 'Innovation', short: 'NPD', icon: Sparkles },
+                        { id: 'Volume', short: 'Pricing', icon: Box }
+                    ].map((item) => {
+                        const isActive = activeTab === item.id;
+                        return h(
+                            'button',
+                            {
+                                key: item.id,
+                                type: 'button',
+                                'aria-current': isActive ? 'page' : undefined,
+                                onClick: () => handleTabClick(item.id),
+                                className: `apple-mobile-tab-btn ${isActive ? 'is-active' : ''}`
+                            },
+                            h(item.icon, { className: 'w-5 h-5 shrink-0' }),
+                            h('span', { className: 'truncate max-w-full' }, item.short)
+                        );
+                    })
                 )
             ),
             // Sync Modal
             showUpload && h(
                 'div',
-                { className: 'no-print fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 backdrop-blur-md animate-in fade-in duration-200' },
+                {
+                    className: 'no-print fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 backdrop-blur-md animate-in fade-in duration-200',
+                    onClick: (e) => { if (e.target === e.currentTarget) setShowUpload(false); }
+                },
                 h(
                     'div',
-                    { className: 'bg-white/95 backdrop-blur-xl rounded-[24px] shadow-2xl w-full max-w-lg overflow-hidden border border-white/20' },
+                    { className: 'apple-modal-sheet rounded-[24px] shadow-2xl w-full max-w-lg overflow-hidden' },
                     h(
                         'div',
                         { className: 'flex justify-between items-center p-5 border-b border-black/5 relative' },
@@ -1030,10 +1112,13 @@
             // Password Modal
             showPasswordModal && h(
                 'div',
-                { className: 'no-print fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 backdrop-blur-md animate-in fade-in duration-200' },
+                {
+                    className: 'no-print fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 backdrop-blur-md animate-in fade-in duration-200',
+                    onClick: (e) => { if (e.target === e.currentTarget) setShowPasswordModal(false); }
+                },
                 h(
                     'div',
-                    { className: 'bg-white/95 backdrop-blur-xl rounded-[24px] shadow-2xl w-full max-w-sm overflow-hidden border border-white/20' },
+                    { className: 'apple-modal-sheet rounded-[24px] shadow-2xl w-full max-w-sm overflow-hidden' },
                     h(
                         'div',
                         { className: 'flex justify-between items-center p-5 border-b border-black/5 relative' },
@@ -1072,7 +1157,7 @@
                 },
                 h(
                     'div',
-                    { className: 'bg-white/95 backdrop-blur-xl rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden border border-white/20 flex flex-col animate-in zoom-in-95 duration-200' },
+                    { className: 'apple-modal-sheet rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-200' },
                     h(
                         'div',
                         { className: 'flex justify-between items-center p-5 sm:p-6 border-b border-black/5 bg-[#f5f5f7]/60' },

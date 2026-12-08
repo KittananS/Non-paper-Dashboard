@@ -14,7 +14,7 @@
     const { computeNPDTrajectory } = NPD.engine;
     const Icons = NPD.icons || NPD.createIconFactory(React);
     const { Lightbulb, Sparkles, Package, TrendingUp, Trophy, Activity } = Icons;
-    const { InfoPopover, ExportCSVButton } = NPD.components;
+    const { useAppleTheme, InfoPopover, ExportCSVButton } = NPD.components;
 
     const formatAbsMonthLabel = (absMonth) => {
         if (!absMonth || absMonth <= 0) return '';
@@ -143,6 +143,7 @@
     });
 
     const NPDTrajectoryWidget = memo(function NPDTrajectoryWidget({ salesData, npdData }) {
+        const theme = useAppleTheme();
         const [viewMode, setViewMode] = useState('monthly');
 
         const { chartData, lines, insights } = useMemo(
@@ -187,18 +188,18 @@
                             { width: '100%', height: '100%' },
                             h(
                                 LineChart,
-                                { data: chartData, margin: { top: 10, right: 10, left: -20, bottom: 0 } },
-                                h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: '#e5e5ea' }),
-                                h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fill: '#86868b', fontWeight: 500 }, axisLine: false, tickLine: false }),
-                                h(YAxis, { tick: { fontSize: 11, fill: '#86868b', fontWeight: 500 }, tickFormatter: (v) => `${((v || 0) / 1000000).toFixed(1)}M`, axisLine: false, tickLine: false }),
+                                { data: chartData, margin: { top: 22, right: 12, left: -8, bottom: 0 } },
+                                h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: theme.gridStroke }),
+                                h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fill: theme.axisText, fontWeight: 500 }, axisLine: false, tickLine: false }),
+                                h(YAxis, { tick: { fontSize: 11, fill: theme.axisText, fontWeight: 500 }, tickFormatter: (v) => `${((v || 0) / 1000000).toFixed(1)}M`, axisLine: false, tickLine: false }),
                                 h(Tooltip, {
-                                    cursor: { stroke: '#e5e5ea', strokeDasharray: '5 5' },
-                                    contentStyle: { borderRadius: '12px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 4px 14px rgba(0,0,0,0.1)', fontSize: '12px', fontWeight: '500', backgroundColor: 'rgba(255,255,255,0.95)' },
+                                    cursor: { stroke: theme.cursorStroke, strokeDasharray: '5 5' },
+                                    contentStyle: theme.tooltipStyle,
                                     formatter: (v) => `฿${((v || 0) / 1000000).toFixed(2)}M`
                                 }),
-                                h(Legend, { wrapperStyle: { fontSize: '11px', color: '#86868b', paddingTop: '10px', fontWeight: '500' } }),
-                                h(ReferenceLine, { x: 'M3', stroke: '#ff3b30', strokeDasharray: '3 3', label: { position: 'top', value: 'M3 Review', fill: '#ff3b30', fontSize: 10, fontWeight: 'bold' } }),
-                                h(Line, { type: 'monotone', dataKey: 'Avg Benchmark', stroke: '#86868b', strokeWidth: 2, strokeDasharray: '5 5', dot: false, activeDot: false }),
+                                h(Legend, { wrapperStyle: { ...theme.legendStyle, fontSize: '11px', paddingTop: '10px' } }),
+                                h(ReferenceLine, { x: 'M3', stroke: theme.negativeStroke, strokeDasharray: '3 3', label: { position: 'top', value: 'M3 Review', fill: theme.negativeStroke, fontSize: 10, fontWeight: 'bold' } }),
+                                h(Line, { type: 'monotone', dataKey: 'Avg Benchmark', stroke: theme.prevYearStroke, strokeWidth: 2, strokeDasharray: '5 5', dot: false, activeDot: false }),
                                 (lines || []).map((lineName, idx) => h(Line, {
                                     key: lineName,
                                     type: 'monotone',

@@ -16,9 +16,10 @@
     const {
         Layers, Banknote, Search, LayoutList, ChevronRight, Trophy, ArrowLeft, ArrowDown, AlertCircle, X
     } = Icons;
-    const { InfoPopover, Sparkline, ExportCSVButton } = NPD.components;
+    const { useAppleTheme, InfoPopover, Sparkline, ExportCSVButton } = NPD.components;
 
     const PortfolioMixWidget = memo(function PortfolioMixWidget({ filteredData, monthsList }) {
+        const theme = useAppleTheme();
         const [mixLevel, setMixLevel] = useState('ProductGroup');
 
         const { chartData, keys, colors } = useMemo(() => {
@@ -67,18 +68,18 @@
             const colorMap = {};
             keysToUse.forEach((k, idx) => {
                 colorMap[k] = GROUP_HEX[k] || APPLE_PALETTE[idx % APPLE_PALETTE.length];
-                if (k === 'Others') colorMap[k] = '#e5e5ea';
+                if (k === 'Others') colorMap[k] = theme.othersFill;
             });
 
             return { chartData: cData, keys: keysToUse, colors: colorMap };
-        }, [filteredData, mixLevel, monthsList]);
+        }, [filteredData, mixLevel, monthsList, theme.othersFill]);
 
         const CustomMixTooltip = useCallback(({ active, payload, label }) => {
             if (active && payload && payload.length) {
                 const total = payload[0].payload.total || 0;
                 return h(
                     'div',
-                    { className: 'bg-white/95 backdrop-blur-xl border border-black/5 p-4 rounded-[16px] shadow-[0_8px_30px_rgba(0,0,0,0.12)] min-w-[230px] sm:min-w-[240px]' },
+                    { className: 'apple-glass-popover p-4 rounded-[16px] min-w-[230px] sm:min-w-[240px]' },
                     h('div', { className: 'text-sm font-bold text-[#1d1d1f] mb-1' }, `${label} 2026`),
                     h('div', { className: 'text-xs text-[#86868b] font-medium mb-3 pb-2 border-b border-[#e5e5ea]' }, total > 0 ? `Total Sales: ฿${(total / 1000000).toFixed(2)}M` : 'No Sales'),
                     h(
@@ -146,12 +147,20 @@
                         { width: '100%', height: '100%' },
                         h(
                             BarChart,
-                            { data: chartData, margin: { top: 10, right: 0, left: -20, bottom: 0 } },
-                            h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: '#e5e5ea' }),
-                            h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, axisLine: false, tickLine: false }),
-                            h(YAxis, { tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, tickFormatter: (v) => `${v}%`, axisLine: false, tickLine: false, domain: [0, 100] }),
-                            h(Tooltip, { content: h(CustomMixTooltip), cursor: { fill: '#f5f5f7' } }),
-                            h(Legend, { wrapperStyle: { fontSize: '11px', fontWeight: '500', color: '#86868b', paddingTop: '10px' } }),
+                            { data: chartData, margin: { top: 12, right: 8, left: -8, bottom: 8 } },
+                            h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: theme.gridStroke }),
+                            h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, axisLine: false, tickLine: false }),
+                            h(YAxis, {
+                                tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText },
+                                tickFormatter: (v) => `${Math.round(v)}%`,
+                                ticks: [0, 25, 50, 75, 100],
+                                allowDataOverflow: true,
+                                axisLine: false,
+                                tickLine: false,
+                                domain: [0, 100]
+                            }),
+                            h(Tooltip, { content: h(CustomMixTooltip), cursor: { fill: theme.cursorFill } }),
+                            h(Legend, { wrapperStyle: { ...theme.legendStyle, fontSize: '11px', paddingTop: '10px' } }),
                             (keys || []).map((k) => h(Bar, { key: k, dataKey: k, stackId: 'a', fill: colors[k], maxBarSize: 48 }))
                         )
                     )

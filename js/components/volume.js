@@ -12,9 +12,10 @@
 
     const Icons = NPD.icons || NPD.createIconFactory(React);
     const { BarChart2, TrendingUp, Info, Box, Tag } = Icons;
-    const { SafeWidget, InfoPopover, ExportCSVButton } = NPD.components;
+    const { useAppleTheme, SafeWidget, InfoPopover, ExportCSVButton } = NPD.components;
 
     const ValueVsVolumeWidget = memo(function ValueVsVolumeWidget({ data, monthsList, unit }) {
+        const theme = useAppleTheme();
         const chartData = useMemo(() => {
             const salesByMonth = new Array(12).fill(0);
             const qtyByMonth = new Array(12).fill(0);
@@ -66,18 +67,18 @@
                     h(
                         ComposedChart,
                         { data: chartData, margin: { top: 10, right: 10, left: -10, bottom: 0 } },
-                        h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: '#e5e5ea' }),
-                        h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, axisLine: false, tickLine: false }),
-                        h(YAxis, { yAxisId: 'left', tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, tickFormatter: (v) => `${((v || 0) / 1000000).toFixed(1)}M`, axisLine: false, tickLine: false }),
-                        h(YAxis, { yAxisId: 'right', orientation: 'right', tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, tickFormatter: (v) => `${((v || 0) / 1000).toFixed(0)}k`, axisLine: false, tickLine: false }),
+                        h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: theme.gridStroke }),
+                        h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, axisLine: false, tickLine: false }),
+                        h(YAxis, { yAxisId: 'left', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, tickFormatter: (v) => `${((v || 0) / 1000000).toFixed(1)}M`, axisLine: false, tickLine: false }),
+                        h(YAxis, { yAxisId: 'right', orientation: 'right', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, tickFormatter: (v) => `${((v || 0) / 1000).toFixed(0)}k`, axisLine: false, tickLine: false }),
                         h(Tooltip, {
-                            cursor: { fill: '#f5f5f7' },
-                            contentStyle: { borderRadius: '12px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 4px 14px rgba(0,0,0,0.1)', fontSize: '12px', fontWeight: '500', backgroundColor: 'rgba(255,255,255,0.95)' },
+                            cursor: { fill: theme.cursorFill },
+                            contentStyle: theme.tooltipStyle,
                             formatter: (v, n) => (n === 'Sales' ? `฿${((v || 0) / 1000000).toFixed(2)}M` : `${(v || 0).toLocaleString()} ${unit}`)
                         }),
-                        h(Legend, { wrapperStyle: { fontSize: '11px', fontWeight: '500', color: '#86868b' } }),
-                        h(Bar, { yAxisId: 'left', dataKey: 'Sales', name: 'Sales (฿)', fill: '#0071e3', radius: [4, 4, 0, 0], maxBarSize: 40 }),
-                        h(Line, { yAxisId: 'right', type: 'monotone', dataKey: 'Quantity', name: `Quantity (${unit})`, stroke: '#ff9500', strokeWidth: 3, dot: { r: 4, fill: '#ff9500' }, activeDot: { r: 6 } })
+                        h(Legend, { wrapperStyle: { ...theme.legendStyle, fontSize: '11px' } }),
+                        h(Bar, { yAxisId: 'left', dataKey: 'Sales', name: 'Sales (฿)', fill: theme.actualStroke, radius: [4, 4, 0, 0], maxBarSize: 40 }),
+                        h(Line, { yAxisId: 'right', type: 'monotone', dataKey: 'Quantity', name: `Quantity (${unit})`, stroke: theme.projectionStroke, strokeWidth: 3, dot: { r: 4, fill: theme.projectionStroke }, activeDot: { r: 6 } })
                     )
                 )
             )
@@ -85,6 +86,7 @@
     });
 
     const ASPTrackerWidget = memo(function ASPTrackerWidget({ data, monthsList, unit }) {
+        const theme = useAppleTheme();
         const chartData = useMemo(() => {
             const salesByMonth = new Array(12).fill(0);
             const qtyByMonth = new Array(12).fill(0);
@@ -140,12 +142,12 @@
                     h(
                         LineChart,
                         { data: chartData, margin: { top: 10, right: 10, left: -10, bottom: 0 } },
-                        h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: '#e5e5ea' }),
-                        h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, axisLine: false, tickLine: false }),
-                        h(YAxis, { domain: ['auto', 'auto'], tick: { fontSize: 11, fontWeight: 500, fill: '#86868b' }, tickFormatter: (v) => `฿${(v || 0).toFixed(0)}`, axisLine: false, tickLine: false }),
+                        h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: theme.gridStroke }),
+                        h(XAxis, { dataKey: 'name', tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, axisLine: false, tickLine: false }),
+                        h(YAxis, { domain: ['auto', 'auto'], tick: { fontSize: 11, fontWeight: 500, fill: theme.axisText }, tickFormatter: (v) => `฿${(v || 0).toFixed(0)}`, axisLine: false, tickLine: false }),
                         h(Tooltip, {
-                            cursor: { stroke: '#e5e5ea', strokeDasharray: '3 3' },
-                            contentStyle: { borderRadius: '12px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 4px 14px rgba(0,0,0,0.1)', fontSize: '12px', fontWeight: '500', backgroundColor: 'rgba(255,255,255,0.95)' },
+                            cursor: { stroke: theme.cursorStroke, strokeDasharray: '3 3' },
+                            contentStyle: theme.tooltipStyle,
                             formatter: (v) => `฿${(v || 0).toFixed(2)}/${unit}`
                         }),
                         h(Line, { type: 'monotone', dataKey: 'ASP', stroke: '#af52de', strokeWidth: 3, dot: { r: 4, fill: '#af52de' }, activeDot: { r: 6 }, connectNulls: true })

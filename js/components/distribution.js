@@ -797,7 +797,7 @@
                     },
                     h(
                         'div',
-                        { className: 'bg-white rounded-[24px] shadow-2xl w-full max-w-lg overflow-hidden border border-black/10 flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200' },
+                        { className: 'apple-modal-sheet rounded-[24px] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200' },
                         h(
                             'div',
                             { className: 'p-5 border-b border-black/5 flex justify-between items-start bg-[#f5f5f7]/50' },

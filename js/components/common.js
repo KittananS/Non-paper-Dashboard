@@ -54,6 +54,58 @@
         return h(ErrorBoundary, null, children);
     });
 
+    // Apple Adaptive Theme Hook for SVG/Recharts (matches CSS prefers-color-scheme: dark)
+    const getAppleThemeTokens = (isDark) => ({
+        isDark: Boolean(isDark),
+        gridStroke: isDark ? 'rgba(235, 235, 245, 0.14)' : 'rgba(60, 60, 67, 0.10)',
+        axisText: isDark ? '#aeaeb2' : '#59595e',
+        cursorFill: isDark ? 'rgba(235, 235, 245, 0.08)' : 'rgba(118, 118, 128, 0.10)',
+        cursorStroke: isDark ? 'rgba(235, 235, 245, 0.24)' : 'rgba(60, 60, 67, 0.20)',
+        tooltipStyle: {
+            borderRadius: '14px',
+            border: isDark ? '1px solid rgba(235, 235, 245, 0.16)' : '1px solid rgba(60, 60, 67, 0.12)',
+            boxShadow: isDark ? '0 14px 36px rgba(0, 0, 0, 0.65)' : '0 10px 30px rgba(0, 0, 0, 0.12)',
+            fontSize: '12px',
+            fontWeight: '500',
+            backgroundColor: isDark ? 'rgba(44, 44, 46, 0.95)' : 'rgba(255, 255, 255, 0.94)',
+            color: isDark ? '#f5f5f7' : '#1d1d1f',
+            backdropFilter: 'blur(16px)'
+        },
+        legendStyle: { fontSize: '12px', fontWeight: '500', color: isDark ? '#aeaeb2' : '#59595e' },
+        prevYearStroke: isDark ? '#98989d' : '#636366',
+        actualStroke: isDark ? '#0a84ff' : '#0071e3',
+        projectionStroke: isDark ? '#ff9f0a' : '#d46b00',
+        totalStroke: isDark ? '#f5f5f7' : '#1d1d1f',
+        negativeStroke: isDark ? '#ff6961' : '#c41e15',
+        othersFill: isDark ? '#3a3a3c' : '#d1d1d6',
+        surfaceHighlight: isDark ? '#1c1c1e' : '#ffffff'
+    });
+
+    const useAppleTheme = () => {
+        const [isDark, setIsDark] = useState(() => (
+            typeof window !== 'undefined' && window.matchMedia
+                ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                : false
+        ));
+
+        useEffect(() => {
+            if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+            const mq = window.matchMedia('(prefers-color-scheme: dark)');
+            const onChange = (e) => setIsDark(Boolean(e.matches));
+            if (typeof mq.addEventListener === 'function') {
+                mq.addEventListener('change', onChange);
+                return () => mq.removeEventListener('change', onChange);
+            }
+            if (typeof mq.addListener === 'function') {
+                mq.addListener(onChange);
+                return () => mq.removeListener(onChange);
+            }
+            return undefined;
+        }, []);
+
+        return getAppleThemeTokens(isDark);
+    };
+
     // Portal wrapper ensuring modals always mount on document.body (immune to parent CSS transforms/animations)
     const ModalPortal = function ModalPortal({ children }) {
         if (!children) return null;
@@ -119,11 +171,16 @@
             const handleOutside = (e) => {
                 if (popRef.current && !popRef.current.contains(e.target)) setOpen(false);
             };
+            const handleKey = (e) => {
+                if (e.key === 'Escape') setOpen(false);
+            };
             document.addEventListener('mousedown', handleOutside);
             document.addEventListener('touchstart', handleOutside);
+            document.addEventListener('keydown', handleKey);
             return () => {
                 document.removeEventListener('mousedown', handleOutside);
                 document.removeEventListener('touchstart', handleOutside);
+                document.removeEventListener('keydown', handleKey);
             };
         }, [open]);
 
@@ -143,7 +200,7 @@
             h(
                 'div',
                 {
-                    className: `absolute top-full ${alignClass} mt-2 w-64 sm:w-72 p-4 bg-white/95 backdrop-blur-xl text-[#1d1d1f] text-xs leading-relaxed rounded-[16px] shadow-[0_8px_30px_rgba(0,0,0,0.14)] transition-all z-50 font-normal border border-black/5 ${visibilityClass}`
+                    className: `apple-glass-popover absolute top-full ${alignClass} mt-2 w-64 sm:w-72 p-4 text-[#1d1d1f] text-xs leading-relaxed rounded-[16px] transition-all z-50 font-normal ${visibilityClass}`
                 },
                 children
             )
@@ -160,8 +217,15 @@
             const handleClickOutside = (event) => {
                 if (dropdownRef.current && !dropdownRef.current.contains(event.target)) setIsOpen(false);
             };
+            const handleKey = (event) => {
+                if (event.key === 'Escape') setIsOpen(false);
+            };
             document.addEventListener('mousedown', handleClickOutside);
-            return () => document.removeEventListener('mousedown', handleClickOutside);
+            document.addEventListener('keydown', handleKey);
+            return () => {
+                document.removeEventListener('mousedown', handleClickOutside);
+                document.removeEventListener('keydown', handleKey);
+            };
         }, [isOpen]);
 
         const handleToggle = () => {
@@ -182,7 +246,9 @@
                 {
                     type: 'button',
                     onClick: handleToggle,
-                    className: `flex items-center gap-2 text-sm font-medium text-[#1d1d1f] bg-[#e8e8ed] hover:bg-[#d1d1d6] px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-[38px] rounded-xl transition-colors justify-between ${fullWidth ? 'w-full' : 'min-w-[140px] sm:min-w-[148px]'}`
+                    'aria-expanded': isOpen,
+                    'aria-haspopup': 'listbox',
+                    className: `flex items-center gap-2 text-sm font-medium text-[#1d1d1f] bg-[#e8e8ed] hover:bg-[#d1d1d6] px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-[38px] rounded-xl transition-colors justify-between border border-black/5 ${fullWidth ? 'w-full' : 'min-w-[140px] sm:min-w-[148px]'}`
                 },
                 h(
                     'div',
@@ -196,11 +262,12 @@
             isOpen && h(
                 'div',
                 {
-                    className: `absolute top-full ${fullWidth ? 'left-0 right-0 w-full' : (alignRight ? 'right-0 w-64' : 'left-0 w-64')} mt-2 bg-white/95 backdrop-blur-xl border border-black/5 rounded-[16px] shadow-[0_12px_36px_rgba(0,0,0,0.15)] z-50 max-h-[340px] overflow-y-auto animate-in fade-in zoom-in-95 duration-100 custom-scrollbar py-2`
+                    role: 'listbox',
+                    className: `apple-glass-popover absolute top-full ${fullWidth ? 'left-0 right-0 w-full' : (alignRight ? 'right-0 w-64' : 'left-0 w-64')} mt-2 rounded-[16px] z-50 max-h-[340px] overflow-y-auto animate-in fade-in zoom-in-95 duration-100 custom-scrollbar py-2`
                 },
                 h(
                     'div',
-                    { className: 'sticky top-0 bg-white/95 backdrop-blur-xl px-4 py-2 text-[11px] font-semibold text-[#86868b] uppercase tracking-wider z-10 border-b border-black/5' },
+                    { className: 'apple-glass-subbar sticky top-0 backdrop-blur-xl px-4 py-2 text-[11px] font-semibold text-[#86868b] uppercase tracking-wider z-10 border-b border-black/5' },
                     `Select ${label}`
                 ),
                 h(
@@ -252,8 +319,15 @@
             const handleClickOutside = (event) => {
                 if (dropdownRef.current && !dropdownRef.current.contains(event.target)) setIsOpen(false);
             };
+            const handleKey = (event) => {
+                if (event.key === 'Escape') setIsOpen(false);
+            };
             document.addEventListener('mousedown', handleClickOutside);
-            return () => document.removeEventListener('mousedown', handleClickOutside);
+            document.addEventListener('keydown', handleKey);
+            return () => {
+                document.removeEventListener('mousedown', handleClickOutside);
+                document.removeEventListener('keydown', handleKey);
+            };
         }, [isOpen]);
 
         const handleToggle = () => {
@@ -292,7 +366,9 @@
                 {
                     type: 'button',
                     onClick: handleToggle,
-                    className: `flex items-center gap-2 text-sm font-medium text-[#1d1d1f] bg-[#e8e8ed] hover:bg-[#d1d1d6] px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-[38px] rounded-xl transition-colors justify-between ${fullWidth ? 'w-full' : 'min-w-[140px] sm:min-w-[148px]'}`
+                    'aria-expanded': isOpen,
+                    'aria-haspopup': 'listbox',
+                    className: `flex items-center gap-2 text-sm font-medium text-[#1d1d1f] bg-[#e8e8ed] hover:bg-[#d1d1d6] px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-[38px] rounded-xl transition-colors justify-between border border-black/5 ${fullWidth ? 'w-full' : 'min-w-[140px] sm:min-w-[148px]'}`
                 },
                 h(
                     'div',
@@ -306,11 +382,12 @@
             isOpen && h(
                 'div',
                 {
-                    className: `absolute top-full ${fullWidth ? 'left-0 right-0 w-full' : (alignRight ? 'right-0 w-64' : 'left-0 w-64')} mt-2 bg-white/95 backdrop-blur-xl border border-black/5 rounded-[16px] shadow-[0_12px_36px_rgba(0,0,0,0.15)] z-50 max-h-[340px] overflow-y-auto animate-in fade-in zoom-in-95 duration-100 custom-scrollbar py-2`
+                    role: 'listbox',
+                    className: `apple-glass-popover absolute top-full ${fullWidth ? 'left-0 right-0 w-full' : (alignRight ? 'right-0 w-64' : 'left-0 w-64')} mt-2 rounded-[16px] z-50 max-h-[340px] overflow-y-auto animate-in fade-in zoom-in-95 duration-100 custom-scrollbar py-2`
                 },
                 h(
                     'div',
-                    { className: 'sticky top-0 bg-white/95 backdrop-blur-xl px-4 py-2 text-[11px] font-semibold text-[#86868b] uppercase tracking-wider z-10 border-b border-black/5 flex justify-between items-center' },
+                    { className: 'apple-glass-subbar sticky top-0 backdrop-blur-xl px-4 py-2 text-[11px] font-semibold text-[#86868b] uppercase tracking-wider z-10 border-b border-black/5 flex justify-between items-center' },
                     h('span', null, `Select ${label}`),
                     h(
                         'button',
@@ -378,7 +455,7 @@
             },
             h(
                 'div',
-                { className: 'bg-white rounded-t-[28px] shadow-2xl border-t border-black/10 p-5 pb-safe max-h-[85vh] overflow-y-auto custom-scrollbar flex flex-col gap-5 animate-in slide-in-from-bottom duration-200' },
+                { className: 'apple-modal-sheet rounded-t-[28px] shadow-2xl border-t border-black/10 p-5 pb-safe max-h-[85vh] overflow-y-auto custom-scrollbar flex flex-col gap-5 animate-in slide-in-from-bottom duration-200' },
                 h('div', { className: 'w-12 h-1.5 bg-[#d1d1d6] rounded-full mx-auto -mt-1 mb-1' }),
                 h(
                     'div',
@@ -457,10 +534,16 @@
             { className: 'space-y-6 animate-in fade-in duration-300' },
             h(
                 'div',
-                { className: 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 sm:gap-6' },
-                [1, 2, 3, 4, 5].map((i) => h(
+                { className: 'apple-portfolio-strip' },
+                h('div', { className: 'w-40 h-5 rounded-md skeleton-shimmer' }),
+                h('div', { className: 'w-72 h-8 rounded-xl skeleton-shimmer hidden sm:block' })
+            ),
+            h(
+                'div',
+                { className: 'apple-kpi-grid' },
+                [1, 2, 3, 4].map((i) => h(
                     'div',
-                    { key: i, className: 'bg-white p-6 rounded-[24px] border border-black/[0.04] h-36 flex flex-col justify-between' },
+                    { key: i, className: 'apple-kpi-card h-36' },
                     h(
                         'div',
                         { className: 'flex justify-between items-center' },
@@ -512,7 +595,7 @@
         const min = Math.min(...activeData);
         const range = max - min || 1;
 
-        const color = '#86868b';
+        const color = 'var(--ink-secondary)';
         const width = 64;
         const height = 24;
 
@@ -622,11 +705,12 @@
         if (Number.isNaN(cx) || Number.isNaN(cy)) return null;
         const valInM = Number(value) / 1000000;
         const formatted = valInM < 1 ? `${(valInM || 0).toFixed(2)}M` : `${(valInM || 0).toFixed(1)}M`;
-        return h('text', { x: cx, y: cy, fill: '#86868b', textAnchor: 'middle', fontSize: 10, fontWeight: 600 }, formatted);
+        return h('text', { x: cx, y: cy, className: 'apple-chart-label', textAnchor: 'middle', fontSize: 10, fontWeight: 600 }, formatted);
     };
 
     NPD.components = NPD.components || {};
     Object.assign(NPD.components, {
+        useAppleTheme,
         ErrorBoundary,
         SafeWidget,
         ModalPortal,

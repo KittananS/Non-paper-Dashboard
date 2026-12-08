@@ -97,6 +97,19 @@
 
     const UPDATE_LOGS = [
         {
+            version: 'v2.4.0',
+            date: '08 Dec 2026',
+            badge: 'Apple HIG',
+            badgeColor: 'bg-[#0071e3] text-white',
+            title: 'Apple Human Interface Guidelines Redesign & Adaptive Dark Mode',
+            highlights: [
+                'Liquid Glass Functional Chrome: ปรับแถบนำทาง Sidebar, Top Toolbar, Popovers, Modals และ Mobile Tab Bar เป็นวัสดุโปร่งแสง Liquid Glass ในเลเยอร์ควบคุม พร้อมปล่อยการ์ดข้อมูลหลัก (Content Layer) เป็นพื้นผิวทึบที่คมชัด',
+                'Automatic Light & Dark Mode: รองรับโหมดสว่าง/มืดตามการตั้งค่าระบบปฏิบัติการอัตโนมัติ (prefers-color-scheme) ทั้งการ์ด ตาราง กราฟ Recharts และโหมดพิมพ์รายงาน PDF',
+                'WCAG AA Accessible Contrast & Tabular Numerals: ยกระดับความคมชัดของตัวอักษรรองและสัญญาณตัวเลข (เขียว/ส้ม/แดง) ให้ผ่านเกณฑ์ >= 4.5:1 พร้อมจัดเรียงตัวเลขแบบ Tabular Numerals และรองรับ Reduced Motion / Reduced Transparency / High Contrast',
+                'Zero-Truncation KPI Layout & Unified Segmented Rail: แยกแถบ Portfolio Identity Strip ออกจากกริด KPI 4 ช่องเพื่อให้ยอดเงินหลักร้อยล้านแสดงผลครบทุกหลักไม่ถูกตัดทอน และปรับแถบเลือกพอร์ตโฟลิโอให้อยู่ในแถวเดียวไม่ห่อบรรทัด'
+            ]
+        },
+        {
             version: 'v2.3.1',
             date: '26 Nov 2026',
             badge: 'Hotfix',
