@@ -97,6 +97,16 @@
 
     const UPDATE_LOGS = [
         {
+            version: 'v2.4.2',
+            date: '08 Dec 2026',
+            badge: 'Hotfix',
+            badgeColor: 'bg-[#0071e3] text-white',
+            title: 'Fix Chart Tooltip Series Labels (Sales Trend & Value vs Volume)',
+            highlights: [
+                'Tooltip Label Fix: แก้ไขป้ายชื่อชุดข้อมูลเมื่อเลื่อนเมาส์ชี้บนกราฟ Sales Trend 2025 vs 2026 ให้แสดงชื่อชุดข้อมูลถูกต้องครบทั้ง 2025 Actual, 2026 Projection และ 2026 Actual (แทนการแสดง 2025 Actual ซ้ำทั้ง 3 ค่า) รวมถึงแก้รูปแบบตัวเลข Sales ในกราฟ Value vs. Volume Growth'
+            ]
+        },
+        {
             version: 'v2.4.1',
             date: '08 Dec 2026',
             badge: 'Polish',

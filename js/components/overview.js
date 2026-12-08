@@ -433,7 +433,15 @@
                             h(Tooltip, {
                                 cursor: { fill: theme.cursorFill, strokeWidth: 1, stroke: theme.cursorStroke, strokeDasharray: '3 3' },
                                 contentStyle: theme.tooltipStyle,
-                                formatter: (v, name) => [`฿${((v || 0) / 1000000).toFixed(2)}M`, name === 'proj26' ? '2026 Projection' : (name === 'sales26' ? '2026 Actual' : '2025 Actual')]
+                                formatter: (v, name, item) => {
+                                    const key = item?.dataKey || name;
+                                    const label = key === 'proj26' || name === '2026 Projection'
+                                        ? '2026 Projection'
+                                        : (key === 'sales26' || name === '2026 Actual'
+                                            ? '2026 Actual'
+                                            : (key === 'sales25' || name === '2025 Actual' ? '2025 Actual' : name));
+                                    return [`฿${((v || 0) / 1000000).toFixed(2)}M`, label];
+                                }
                             }),
                             h(Legend, { wrapperStyle: theme.legendStyle }),
                             show2025Trend && h(Line, { type: 'monotone', dataKey: 'sales25', name: '2025 Actual', stroke: theme.prevYearStroke, strokeWidth: 2, strokeDasharray: '5 5', dot: { r: 2, fill: theme.prevYearStroke }, activeDot: { r: 4, strokeWidth: 0 } }),

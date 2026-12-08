@@ -74,7 +74,7 @@
                         h(Tooltip, {
                             cursor: { fill: theme.cursorFill },
                             contentStyle: theme.tooltipStyle,
-                            formatter: (v, n) => (n === 'Sales' ? `฿${((v || 0) / 1000000).toFixed(2)}M` : `${(v || 0).toLocaleString()} ${unit}`)
+                            formatter: (v, n, item) => ((item?.dataKey === 'Sales' || n === 'Sales' || String(n).startsWith('Sales')) ? `฿${((v || 0) / 1000000).toFixed(2)}M` : `${(v || 0).toLocaleString()} ${unit}`)
                         }),
                         h(Legend, { wrapperStyle: { ...theme.legendStyle, fontSize: '11px' } }),
                         h(Bar, { yAxisId: 'left', dataKey: 'Sales', name: 'Sales (฿)', fill: theme.actualStroke, radius: [4, 4, 0, 0], maxBarSize: 40 }),
