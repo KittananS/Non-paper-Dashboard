@@ -633,6 +633,11 @@ table th {
     }
 }
 
+.app-shell {
+    height: 100vh;
+    height: 100dvh;
+}
+
 /* Accessible Chart SVG Label */
 .apple-chart-label {
     fill: var(--ink-secondary);

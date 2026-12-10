@@ -41,12 +41,16 @@
     } = React;
 
     const {
-        UPDATE_LOGS, GROUP_ORDER, MONTHS_LIST, DATA_SOURCES, FETCH_CONCURRENCY
+        UPDATE_LOGS, GROUP_ORDER, MONTHS_LIST, DATA_SOURCES, FETCH_CONCURRENCY,
+        CACHE_TTL_DESKTOP_MS = 15 * 60 * 1000,
+        CACHE_TTL_MOBILE_MS = 30 * 60 * 1000
     } = NPD.config;
     const {
-        sanitizeSalesRow, sanitizeBudgetRow, computeNiceYAxisTicks, copyTextToClipboard,
+        isMobileDevice, clearNormalizeCache,
+        streamFetchCSVRows, createSalesColResolver, addSalesColsToRollup, sanitizeBudgetRowFromCols,
+        computeNiceYAxisTicks, copyTextToClipboard,
         parseUrlViewState, syncUrlViewState, loadCachedDataset, saveCachedDataset, formatSyncTimestamp,
-        verifyVolumePin, fetchCSV, clearRequestCache, processRowsInChunks, runWithConcurrency
+        verifyVolumePin, clearRequestCache, runWithConcurrency
     } = NPD.utils;
     const {
         extractFilterOptions, computeCoreEngine, computeKPIs, computeTrendChartData,
@@ -95,20 +99,27 @@
         const syncLockRef = useRef(false);
         const syncModalTimerRef = useRef(null);
         const copyLinkTimerRef = useRef(null);
+        const bgSyncTimerRef = useRef(null);
+        const saveCacheTimerRef = useRef(null);
+        const prevWidthRef = useRef(typeof window !== 'undefined' ? window.innerWidth : 1280);
         const isMountedRef = useRef(true);
 
         useEffect(() => {
             isMountedRef.current = true;
-            let resizeTimer;
             const handleResize = () => {
-                if (window.innerWidth < 1024) setIsSidebarOpen(false);
+                const nextWidth = window.innerWidth;
+                if (nextWidth !== prevWidthRef.current) {
+                    prevWidthRef.current = nextWidth;
+                    if (nextWidth < 1024) setIsSidebarOpen(false);
+                }
             };
             window.addEventListener('resize', handleResize);
             return () => {
                 isMountedRef.current = false;
-                clearTimeout(resizeTimer);
                 if (syncModalTimerRef.current) clearTimeout(syncModalTimerRef.current);
                 if (copyLinkTimerRef.current) clearTimeout(copyLinkTimerRef.current);
+                if (bgSyncTimerRef.current) clearTimeout(bgSyncTimerRef.current);
+                if (saveCacheTimerRef.current) clearTimeout(saveCacheTimerRef.current);
                 window.removeEventListener('resize', handleResize);
             };
         }, []);
@@ -162,6 +173,7 @@
         const [showUpload, setShowUpload] = useState(false);
         const [isSyncing, setIsSyncing] = useState(false);
         const [isBackgroundRefreshing, setIsBackgroundRefreshing] = useState(false);
+        const [syncProgress, setSyncProgress] = useState({ done: 0, total: 0 });
         const [lastSyncedAt, setLastSyncedAt] = useState(null);
         const [syncErrorGroups, setSyncErrorGroups] = useState([]);
         const [dismissedSyncWarning, setDismissedSyncWarning] = useState(false);
@@ -233,6 +245,14 @@
                 clearTimeout(syncModalTimerRef.current);
                 syncModalTimerRef.current = null;
             }
+            if (bgSyncTimerRef.current) {
+                clearTimeout(bgSyncTimerRef.current);
+                bgSyncTimerRef.current = null;
+            }
+            if (saveCacheTimerRef.current) {
+                clearTimeout(saveCacheTimerRef.current);
+                saveCacheTimerRef.current = null;
+            }
 
             if (isSilent) {
                 setIsBackgroundRefreshing(true);
@@ -245,15 +265,16 @@
             setDismissedSyncWarning(false);
 
             clearRequestCache();
+            clearNormalizeCache();
 
-            const finalSales = [];
+            const salesRollupMap = new Map();
             const finalBudgetChannel = [];
             const finalBudgetProduct = [];
             const failedSet = new Set();
 
-            const urlTasks = { s25: {}, s26: {}, bCh: {}, bPr: {} };
+            const urlTasks = { bCh: {}, bPr: {}, s26: {}, s25: {} };
             Object.entries(DATA_SOURCES).forEach(([groupName, sources]) => {
-                ['s25', 's26', 'bCh', 'bPr'].forEach((type) => {
+                ['bCh', 'bPr', 's26', 's25'].forEach((type) => {
                     const url = sources[type];
                     if (url) {
                         if (!urlTasks[type][url]) urlTasks[type][url] = [];
@@ -262,24 +283,39 @@
                 });
             });
 
-            const makeTask = (url, targetGroups, type) => async () => {
-                const targetGroupSet = new Set(targetGroups);
-                try {
-                    const rawData = await fetchCSV(url);
-                    if (!rawData || !Array.isArray(rawData)) {
-                        throw new Error('Empty or invalid CSV dataset');
-                    }
+            const taskEntries = [];
+            ['bCh', 'bPr', 's26', 's25'].forEach((type) => {
+                Object.entries(urlTasks[type]).forEach(([url, groups]) => {
+                    taskEntries.push({ url, groups, type });
+                });
+            });
 
-                    await processRowsInChunks(rawData, (row) => {
-                        if (type === 's25' || type === 's26') {
-                            const sanitizedRow = sanitizeSalesRow(row, type, targetGroupSet);
-                            if (sanitizedRow) finalSales.push(sanitizedRow);
-                        } else if (type === 'bCh') {
-                            const sanitizedRow = sanitizeBudgetRow(row, type, targetGroupSet);
-                            if (sanitizedRow) finalBudgetChannel.push(sanitizedRow);
-                        } else if (type === 'bPr') {
-                            const sanitizedRow = sanitizeBudgetRow(row, type, targetGroupSet);
-                            if (sanitizedRow) finalBudgetProduct.push(sanitizedRow);
+            const totalTasks = taskEntries.length;
+            let completedCount = 0;
+            if (!isSilent && isMountedRef.current) {
+                setSyncProgress({ done: 0, total: totalTasks });
+            }
+
+            const makeTask = ({ url, groups: targetGroups, type }) => async () => {
+                const targetGroupSet = new Set(targetGroups);
+                let salesResolver = null;
+                try {
+                    await streamFetchCSVRows(url, {
+                        onHeader: (colIdx) => {
+                            if (type === 's25' || type === 's26') {
+                                salesResolver = createSalesColResolver(colIdx);
+                            }
+                        },
+                        onRow: (cols, colIdx) => {
+                            if (type === 's25' || type === 's26') {
+                                addSalesColsToRollup(salesRollupMap, cols, salesResolver, type, targetGroupSet);
+                            } else if (type === 'bCh') {
+                                const sanitizedRow = sanitizeBudgetRowFromCols(cols, colIdx, type, targetGroupSet);
+                                if (sanitizedRow) finalBudgetChannel.push(sanitizedRow);
+                            } else if (type === 'bPr') {
+                                const sanitizedRow = sanitizeBudgetRowFromCols(cols, colIdx, type, targetGroupSet);
+                                if (sanitizedRow) finalBudgetProduct.push(sanitizedRow);
+                            }
                         }
                     });
 
@@ -300,25 +336,33 @@
                             return next;
                         });
                     }
+                } finally {
+                    completedCount++;
+                    if (!isSilent && isMountedRef.current) {
+                        setSyncProgress({ done: completedCount, total: totalTasks });
+                    }
                 }
             };
 
-            const taskFns = [];
-            Object.entries(urlTasks).forEach(([type, urls]) => {
-                Object.entries(urls).forEach(([url, groups]) => {
-                    taskFns.push(makeTask(url, groups, type));
-                });
-            });
+            const taskFns = taskEntries.map(makeTask);
+            const mobile = isMobileDevice();
+            const concurrency = isSilent ? (mobile ? 1 : 2) : (mobile ? 2 : FETCH_CONCURRENCY);
 
             try {
-                await runWithConcurrency(taskFns, FETCH_CONCURRENCY);
+                await runWithConcurrency(taskFns, concurrency);
             } finally {
-                // Free raw CSV object arrays immediately after sanitization to cut RAM usage in half
                 clearRequestCache();
+                clearNormalizeCache();
                 syncLockRef.current = false;
             }
 
-            if (!isMountedRef.current) return;
+            if (!isMountedRef.current) {
+                salesRollupMap.clear();
+                return;
+            }
+
+            const finalSales = Array.from(salesRollupMap.values());
+            salesRollupMap.clear();
 
             const failedGroups = GROUP_ORDER.filter((g) => failedSet.has(g));
             setSyncErrorGroups(failedGroups);
@@ -340,12 +384,15 @@
             }
 
             if (failedGroups.length === 0 && finalSales.length > 0) {
-                saveCachedDataset({
-                    salesData: finalSales,
-                    budgetChannel: finalBudgetChannel,
-                    budgetProduct: finalBudgetProduct,
-                    syncedAt: nowTs
-                });
+                saveCacheTimerRef.current = setTimeout(() => {
+                    if (!isMountedRef.current) return;
+                    saveCachedDataset({
+                        salesData: finalSales,
+                        budgetChannel: finalBudgetChannel,
+                        budgetProduct: finalBudgetProduct,
+                        syncedAt: nowTs
+                    });
+                }, 500);
             }
 
             setIsSyncing(false);
@@ -362,7 +409,7 @@
             }
         }, []);
 
-        // Stale-While-Revalidate Startup: hydrate instantly from IndexedDB if available, then refresh silently
+        // Stale-While-Revalidate Startup with Cache Freshness TTL (prevents repeated 144MB mobile sync loops)
         useEffect(() => {
             let cancelled = false;
             (async () => {
@@ -377,7 +424,15 @@
                         setFilesStatus(buildInitialFilesStatus('success'));
                         setIsDataReady(true);
                     });
-                    syncAllData({ silent: true });
+                    const ttlMs = isMobileDevice() ? CACHE_TTL_MOBILE_MS : CACHE_TTL_DESKTOP_MS;
+                    const ageMs = cached.syncedAt ? (Date.now() - cached.syncedAt) : Infinity;
+                    if (ageMs >= ttlMs) {
+                        bgSyncTimerRef.current = setTimeout(() => {
+                            if (!cancelled && isMountedRef.current) {
+                                syncAllData({ silent: true });
+                            }
+                        }, 1500);
+                    }
                 } else {
                     syncAllData({ silent: false });
                 }
@@ -1104,7 +1159,28 @@
                     ),
                     h(
                         'div',
-                        { className: 'p-5 bg-white border-t border-black/5 flex flex-col gap-4' },
+                        { className: 'p-5 bg-white border-t border-black/5 flex flex-col gap-3.5' },
+                        isSyncing && syncProgress.total > 0 && h(
+                            'div',
+                            { className: 'space-y-1.5' },
+                            h(
+                                'div',
+                                { className: 'flex items-center justify-between text-[11px] font-bold text-[#1d1d1f] apple-tabular' },
+                                h('span', null, `Syncing ${syncProgress.done} / ${syncProgress.total} sheets`),
+                                h('span', { className: 'text-[#0071e3]' }, `${Math.round((syncProgress.done / syncProgress.total) * 100)}%`)
+                            ),
+                            h(
+                                'div',
+                                { className: 'w-full h-2 rounded-full bg-[#f5f5f7] overflow-hidden' },
+                                h('div', {
+                                    className: 'h-full rounded-full transition-all duration-300 ease-out',
+                                    style: {
+                                        width: `${Math.min(100, Math.round((syncProgress.done / syncProgress.total) * 100))}%`,
+                                        background: 'linear-gradient(90deg, #0044EB 0%, #00DEFF 100%)'
+                                    }
+                                })
+                            )
+                        ),
                         h(
                             'div',
                             { className: 'text-[11px] text-[#86868b] flex justify-center items-center gap-1.5 font-medium uppercase tracking-wider' },

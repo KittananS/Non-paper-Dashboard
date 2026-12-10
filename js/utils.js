@@ -9,11 +9,20 @@
         PRECOMPILED_BRAND_REGEXES,
         VOLUME_PIN_SHA256,
         FETCH_TIMEOUT_MS,
+        STREAM_STALL_TIMEOUT_MS = 25000,
         MAX_TEXT_CACHE_SIZE,
         CACHE_DB_NAME,
         CACHE_STORE_NAME,
-        CACHE_KEY
+        CACHE_KEY,
+        LEGACY_CACHE_KEYS = ['dataset_v2_3'],
+        IDB_TIMEOUT_MS = 3000
     } = NPD.config;
+
+    const isMobileDevice = () => {
+        if (typeof window === 'undefined') return false;
+        const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+        return window.innerWidth < 1024 || /iPhone|iPad|iPod|Android|Mobile|LINE\//i.test(ua);
+    };
 
     // Bounded text normalization cache (prevents unbounded memory growth)
     const normalizeTextCache = new Map();
@@ -434,12 +443,21 @@
         }
     };
 
-    // Defensive IndexedDB Snapshot Cache for Stale-While-Revalidate instant startup
-    const openCacheDB = () => new Promise((resolve, reject) => {
+    // Defensive IndexedDB Snapshot Cache for Stale-While-Revalidate instant startup (timeout & blocked safe for mobile WebViews)
+    const openCacheDB = (timeoutMs = IDB_TIMEOUT_MS) => new Promise((resolve, reject) => {
         if (typeof indexedDB === 'undefined') {
             reject(new Error('IndexedDB unavailable'));
             return;
         }
+        let settled = false;
+        let timerId = null;
+        const done = (fn, val) => {
+            if (settled) return;
+            settled = true;
+            if (timerId !== null) clearTimeout(timerId);
+            fn(val);
+        };
+        timerId = setTimeout(() => done(reject, new Error('IndexedDB open timeout')), timeoutMs);
         try {
             const req = indexedDB.open(CACHE_DB_NAME, 1);
             req.onupgradeneeded = (e) => {
@@ -448,31 +466,47 @@
                     db.createObjectStore(CACHE_STORE_NAME);
                 }
             };
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => reject(req.error || new Error('IndexedDB open error'));
+            req.onblocked = () => done(reject, new Error('IndexedDB open blocked'));
+            req.onsuccess = () => {
+                if (settled) {
+                    try { req.result.close(); } catch (_) {}
+                    return;
+                }
+                done(resolve, req.result);
+            };
+            req.onerror = () => done(reject, req.error || new Error('IndexedDB open error'));
         } catch (err) {
-            reject(err);
+            done(reject, err);
         }
     });
 
     const loadCachedDataset = async () => {
         let db = null;
         try {
-            db = await openCacheDB();
+            db = await openCacheDB(IDB_TIMEOUT_MS);
             return await new Promise((resolve) => {
+                let settled = false;
+                let timerId = null;
+                const finish = (val) => {
+                    if (settled) return;
+                    settled = true;
+                    if (timerId !== null) clearTimeout(timerId);
+                    resolve(val);
+                };
+                timerId = setTimeout(() => finish(null), IDB_TIMEOUT_MS);
                 const tx = db.transaction(CACHE_STORE_NAME, 'readonly');
                 const store = tx.objectStore(CACHE_STORE_NAME);
                 const req = store.get(CACHE_KEY);
                 req.onsuccess = () => {
                     const val = req.result;
                     if (val && Array.isArray(val.salesData) && val.salesData.length > 0) {
-                        // Restore Set/Typed fields if needed (plain objects serialize cleanly)
-                        resolve(val);
+                        finish(val);
                     } else {
-                        resolve(null);
+                        finish(null);
                     }
                 };
-                req.onerror = () => resolve(null);
+                req.onerror = () => finish(null);
+                tx.onabort = () => finish(null);
             });
         } catch (_) {
             return null;
@@ -486,15 +520,29 @@
     const saveCachedDataset = async (payload) => {
         let db = null;
         try {
-            db = await openCacheDB();
-            await new Promise((resolve) => {
+            db = await openCacheDB(IDB_TIMEOUT_MS);
+            return await new Promise((resolve) => {
+                let settled = false;
+                let timerId = null;
+                const finish = (ok) => {
+                    if (settled) return;
+                    settled = true;
+                    if (timerId !== null) clearTimeout(timerId);
+                    resolve(ok);
+                };
+                timerId = setTimeout(() => finish(false), 8000);
                 const tx = db.transaction(CACHE_STORE_NAME, 'readwrite');
                 const store = tx.objectStore(CACHE_STORE_NAME);
+                if (Array.isArray(LEGACY_CACHE_KEYS)) {
+                    for (let i = 0; i < LEGACY_CACHE_KEYS.length; i++) {
+                        try { store.delete(LEGACY_CACHE_KEYS[i]); } catch (_) {}
+                    }
+                }
                 store.put(payload, CACHE_KEY);
-                tx.oncomplete = () => resolve(true);
-                tx.onerror = () => resolve(false);
+                tx.oncomplete = () => finish(true);
+                tx.onerror = () => finish(false);
+                tx.onabort = () => finish(false);
             });
-            return true;
         } catch (_) {
             return false;
         } finally {
@@ -692,7 +740,390 @@
         }
     };
 
-    const runWithConcurrency = async (taskFns, concurrency = 6) => {
+    // Streaming RFC-4180 CSV Parser & Exact Lossless Monthly Rollup Helpers
+    // Avoids buffering 35MB strings or 550k raw objects in RAM (prevents mobile WebKit Jetsam OOM reload loops)
+    const buildHeaderIndexMap = (headerCells) => {
+        const seen = Object.create(null);
+        const headers = [];
+        const colIdx = Object.create(null);
+        for (let i = 0; i < headerCells.length; i++) {
+            const raw = String(headerCells[i] ?? '').replace(/^\uFEFF/, '');
+            let name = raw;
+            if (seen[raw] === undefined) {
+                seen[raw] = 0;
+            } else {
+                seen[raw] += 1;
+                name = `${raw}_${seen[raw]}`;
+            }
+            headers.push(name);
+            if (colIdx[name] === undefined) colIdx[name] = i;
+            const trimmed = name.trim();
+            if (trimmed && colIdx[trimmed] === undefined) colIdx[trimmed] = i;
+        }
+        return { headers, colIdx };
+    };
+
+    const firstDefinedCol = (colIdx, names) => {
+        for (let i = 0; i < names.length; i++) {
+            const idx = colIdx[names[i]];
+            if (idx !== undefined) return idx;
+        }
+        return -1;
+    };
+
+    const createSalesColResolver = (colIdx) => ({
+        iMonth: firstDefinedCol(colIdx, ['Month']),
+        iGroup1: firstDefinedCol(colIdx, ['Product Group']),
+        iGroup2: firstDefinedCol(colIdx, ['ProductGroup']),
+        iChannel: firstDefinedCol(colIdx, ['Channel']),
+        iSubChannel1: firstDefinedCol(colIdx, ['Sub-channel']),
+        iSubChannel2: firstDefinedCol(colIdx, ['Sub-Channel']),
+        iSoldTo1: firstDefinedCol(colIdx, ['Sold-to party']),
+        iSoldTo2: firstDefinedCol(colIdx, ['Sold-To Party']),
+        iProd1: firstDefinedCol(colIdx, ['Product Name']),
+        iProd2: firstDefinedCol(colIdx, ['Product Name_1']),
+        iProd3: firstDefinedCol(colIdx, ['NS Name']),
+        iSubProd1: firstDefinedCol(colIdx, ['Sub-product group']),
+        iSubProd2: firstDefinedCol(colIdx, ['Sub-Product Group']),
+        iGroupSku1: firstDefinedCol(colIdx, ['Group SKU']),
+        iGroupSku2: firstDefinedCol(colIdx, ['Sub-product group']),
+        iGroupSku3: firstDefinedCol(colIdx, ['Sub-Product Group']),
+        iNetPrice: firstDefinedCol(colIdx, ['Net Price']),
+        iCostCols: ['Cost', 'COGS', 'Standard Cost', 'Total Cost', 'Standard Price']
+            .map((k) => colIdx[k])
+            .filter((idx) => idx !== undefined && idx >= 0),
+        iQty1: firstDefinedCol(colIdx, ['Quantity']),
+        iQty2: firstDefinedCol(colIdx, ['Qty']),
+        iUnit1: firstDefinedCol(colIdx, ['Base Unit']),
+        iUnit2: firstDefinedCol(colIdx, ['BaseUnit']),
+        iUnit3: firstDefinedCol(colIdx, ['UOM'])
+    });
+
+    const addSalesColsToRollup = (rollupMap, cols, r, type, targetGroupSet) => {
+        if (!cols || cols.length === 0) return;
+
+        const rawMonth = String((r.iMonth >= 0 ? cols[r.iMonth] : '') || '').trim();
+        const rawProductName = String(
+            (r.iProd1 >= 0 && cols[r.iProd1]) ||
+            (r.iProd2 >= 0 && cols[r.iProd2]) ||
+            (r.iProd3 >= 0 && cols[r.iProd3]) ||
+            ''
+        ).trim();
+        if (!rawMonth || !rawProductName) return;
+
+        const rawGrp = (r.iGroup1 >= 0 && cols[r.iGroup1]) || (r.iGroup2 >= 0 && cols[r.iGroup2]);
+        const groupName = rawGrp ? String(rawGrp).toUpperCase().trim() : 'UNKNOWN';
+        const isAllowed = targetGroupSet instanceof Set
+            ? targetGroupSet.has(groupName)
+            : Array.isArray(targetGroupSet) && targetGroupSet.includes(groupName);
+        if (!isAllowed) return;
+
+        const { MonthShort, MonthIndex } = parseMonthInfo(rawMonth);
+        if (MonthIndex < 1 || MonthIndex > 12) return;
+
+        // Match `row['Cost'] ?? row['COGS'] ?? ...`: pick first column index whose value is defined (not undefined/null)
+        let rawCost;
+        for (let k = 0; k < r.iCostCols.length; k++) {
+            const cIdx = r.iCostCols[k];
+            if (cols[cIdx] !== undefined && cols[cIdx] !== null) {
+                rawCost = cols[cIdx];
+                break;
+            }
+        }
+        const costVal = cleanCurrency(rawCost);
+        const hasCost = rawCost !== null && rawCost !== undefined && String(rawCost).trim() !== '' && String(rawCost).trim() !== '-' && costVal > 0;
+
+        const netPrice = cleanCurrency(r.iNetPrice >= 0 ? cols[r.iNetPrice] : 0);
+        const rawQty = (r.iQty1 >= 0 && cols[r.iQty1]) || (r.iQty2 >= 0 && cols[r.iQty2]);
+        const qty = cleanCurrency(rawQty);
+
+        const channel = normalizeText(r.iChannel >= 0 ? cols[r.iChannel] : undefined, 'channel');
+        const subChannel = normalizeText(
+            (r.iSubChannel1 >= 0 && cols[r.iSubChannel1]) || (r.iSubChannel2 >= 0 && cols[r.iSubChannel2]),
+            'channel'
+        );
+        const soldTo = normalizeText(
+            (r.iSoldTo1 >= 0 && cols[r.iSoldTo1]) || (r.iSoldTo2 >= 0 && cols[r.iSoldTo2]),
+            'customer'
+        );
+        const productName = normalizeText(rawProductName, 'product');
+        const subProduct = normalizeText(
+            (r.iSubProd1 >= 0 && cols[r.iSubProd1]) || (r.iSubProd2 >= 0 && cols[r.iSubProd2]),
+            'subgroup'
+        );
+        const groupSku = normalizeText(
+            (r.iGroupSku1 >= 0 && cols[r.iGroupSku1]) ||
+            (r.iGroupSku2 >= 0 && cols[r.iGroupSku2]) ||
+            (r.iGroupSku3 >= 0 && cols[r.iGroupSku3]),
+            'sku'
+        );
+        const baseUnit = sanitizeString(
+            (r.iUnit1 >= 0 && cols[r.iUnit1]) ||
+            (r.iUnit2 >= 0 && cols[r.iUnit2]) ||
+            (r.iUnit3 >= 0 && cols[r.iUnit3]),
+            'PC'
+        ).toUpperCase();
+        const year = type === 's25' ? '2025' : '2026';
+
+        // Preserve sign, cost availability, and quantity availability flags so all downstream
+        // profitability, return rate, gross sales, and ASP calculations remain 100% identical.
+        const signBucket = netPrice < 0 ? 'R' : (netPrice > 0 ? 'P' : 'Z');
+        const costFlag = hasCost ? '1' : '0';
+        const qtyFlag = qty > 0 ? '1' : '0';
+        const key = `${year}\x1f${MonthIndex}\x1f${groupName}\x1f${channel}\x1f${subChannel}\x1f${soldTo}\x1f${productName}\x1f${subProduct}\x1f${groupSku}\x1f${baseUnit}\x1f${signBucket}\x1f${costFlag}\x1f${qtyFlag}`;
+
+        const existing = rollupMap.get(key);
+        if (existing) {
+            existing.NetPrice += netPrice;
+            existing.Cost += costVal;
+            existing.Quantity += qty;
+            return;
+        }
+
+        rollupMap.set(key, {
+            MonthShort,
+            MonthIndex,
+            ProductGroup: groupName,
+            Channel: channel,
+            SubChannel: subChannel,
+            SoldToParty: soldTo,
+            ProductName: productName,
+            SubProductGroup: subProduct,
+            GroupSKU: groupSku,
+            NetPrice: netPrice,
+            Cost: costVal,
+            HasCost: hasCost,
+            Quantity: qty,
+            BaseUnit: baseUnit,
+            Year: year
+        });
+    };
+
+    const sanitizeBudgetRowFromCols = (cols, colIdx, type, targetGroupSet) => {
+        if (!cols || cols.length === 0) return null;
+        const iGrp1 = firstDefinedCol(colIdx, ['Product Group']);
+        const iGrp2 = firstDefinedCol(colIdx, ['ProductGroup']);
+        const rawGrp = (iGrp1 >= 0 && cols[iGrp1]) || (iGrp2 >= 0 && cols[iGrp2]);
+        const groupName = rawGrp ? String(rawGrp).toUpperCase().trim() : 'UNKNOWN';
+        const isAllowed = targetGroupSet instanceof Set
+            ? targetGroupSet.has(groupName)
+            : Array.isArray(targetGroupSet) && targetGroupSet.includes(groupName);
+        if (!isAllowed) return null;
+
+        const firstNonNullVal = (names) => {
+            for (let k = 0; k < names.length; k++) {
+                const idx = colIdx[names[k]];
+                if (idx !== undefined && cols[idx] !== undefined && cols[idx] !== null) {
+                    return cols[idx];
+                }
+            }
+            return undefined;
+        };
+
+        const base = {
+            ProductGroup: groupName,
+            Target2026: cleanCurrency(firstNonNullVal(['Target 2026 (Plan)', 'Target 2026 (Budget)', 'Target 2026'])),
+            Plan2027: cleanCurrency(firstNonNullVal(['Target 2027 (Plan)', 'Target 2027 (Budget)', 'Plan 2027'])),
+            Forecast2026: cleanCurrency(firstNonNullVal(['L.E. 2026 (Forecast)', 'Forecast 2026', 'L.E. 2026']))
+        };
+
+        if (type === 'bCh') {
+            const iCh = firstDefinedCol(colIdx, ['Channel']);
+            const rawChVal = iCh >= 0 ? cols[iCh] : undefined;
+            const rawCh = sanitizeString(rawChVal).toUpperCase();
+            if (rawCh === 'TOTAL' || rawCh === 'UNKNOWN') return null;
+            return { ...base, Channel: normalizeText(rawChVal, 'channel') };
+        }
+
+        const iSub1 = firstDefinedCol(colIdx, ['Sub-product Group']);
+        const iSub2 = firstDefinedCol(colIdx, ['Sub-Product Group']);
+        const rawSubVal = (iSub1 >= 0 && cols[iSub1]) || (iSub2 >= 0 && cols[iSub2]);
+        const subGroup = sanitizeString(rawSubVal).toUpperCase();
+        if (subGroup === 'TOTAL' || subGroup === 'UNKNOWN') return null;
+        return { ...base, SubProductGroup: normalizeText(rawSubVal, 'subgroup') };
+    };
+
+    const streamFetchCSVRows = async (url, { onHeader, onRow } = {}, options = {}) => {
+        if (!url) throw new Error('Missing CSV URL');
+        const initTimeoutMs = options.timeoutMs || FETCH_TIMEOUT_MS;
+        const stallTimeoutMs = options.stallTimeoutMs || STREAM_STALL_TIMEOUT_MS;
+        const maxRetries = options.retries ?? 3;
+        const yieldEvery = options.yieldEvery || 2000;
+
+        let attempt = 0;
+        let lastError = null;
+
+        while (attempt < maxRetries) {
+            attempt++;
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            let timerId = null;
+            const armTimer = (ms) => {
+                if (!controller) return;
+                if (timerId !== null) clearTimeout(timerId);
+                timerId = setTimeout(() => controller.abort(), ms);
+            };
+            const clearTimer = () => {
+                if (timerId !== null) {
+                    clearTimeout(timerId);
+                    timerId = null;
+                }
+            };
+
+            try {
+                armTimer(initTimeoutMs);
+                const response = await fetch(
+                    url,
+                    controller ? { signal: controller.signal, cache: 'no-store' } : { cache: 'no-store' }
+                );
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status} ${response.statusText || ''}`.trim());
+                }
+
+                let inQuotes = false;
+                let pendingQuote = false;
+                let pendingCR = false;
+                let field = '';
+                let row = [];
+                let headers = null;
+                let colIdx = null;
+                let checkedHtml = false;
+                let firstChunkBuf = '';
+                let rowCount = 0;
+                let rowsSinceYield = 0;
+
+                const emitRow = (cells) => {
+                    if (cells.length === 1 && cells[0].trim() === '') return;
+                    if (headers === null) {
+                        const parsed = buildHeaderIndexMap(cells);
+                        headers = parsed.headers;
+                        colIdx = parsed.colIdx;
+                        if (typeof onHeader === 'function') onHeader(colIdx, headers);
+                    } else {
+                        rowCount++;
+                        rowsSinceYield++;
+                        if (typeof onRow === 'function') onRow(cells, colIdx);
+                    }
+                };
+
+                const processTextChunk = async (chunk) => {
+                    if (!chunk) return;
+                    if (!checkedHtml) {
+                        firstChunkBuf += chunk;
+                        const trimmedLead = firstChunkBuf.replace(/^\uFEFF/, '').trimStart();
+                        if (trimmedLead.length >= 15 || trimmedLead.indexOf('\n') !== -1) {
+                            checkedHtml = true;
+                            if (/^(<!doctype\s+html|<html\b)/i.test(trimmedLead)) {
+                                throw new Error('Received HTML error page instead of CSV');
+                            }
+                            firstChunkBuf = '';
+                        }
+                    }
+
+                    const len = chunk.length;
+                    for (let i = 0; i < len; i++) {
+                        const ch = chunk.charAt(i);
+
+                        if (pendingCR) {
+                            pendingCR = false;
+                            if (ch === '\n') continue;
+                        }
+
+                        if (pendingQuote) {
+                            pendingQuote = false;
+                            if (ch === '"') {
+                                field += '"';
+                                continue;
+                            }
+                            inQuotes = false;
+                        }
+
+                        if (inQuotes) {
+                            if (ch === '"') {
+                                pendingQuote = true;
+                            } else {
+                                field += ch;
+                            }
+                        } else if (ch === '"' && field.length === 0) {
+                            inQuotes = true;
+                        } else if (ch === ',') {
+                            row.push(field);
+                            field = '';
+                        } else if (ch === '\r' || ch === '\n') {
+                            row.push(field);
+                            field = '';
+                            emitRow(row);
+                            row = [];
+                            if (ch === '\r') pendingCR = true;
+                            if (rowsSinceYield >= yieldEvery) {
+                                rowsSinceYield = 0;
+                                await new Promise((r) => setTimeout(r, 0));
+                            }
+                        } else {
+                            field += ch;
+                        }
+                    }
+                };
+
+                if (response.body && typeof response.body.getReader === 'function' && typeof TextDecoder !== 'undefined') {
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder('utf-8');
+                    try {
+                        while (true) {
+                            armTimer(stallTimeoutMs);
+                            const { value, done } = await reader.read();
+                            if (done) break;
+                            if (value && value.byteLength > 0) {
+                                const textChunk = decoder.decode(value, { stream: true });
+                                await processTextChunk(textChunk);
+                            }
+                        }
+                        const tail = decoder.decode();
+                        if (tail) await processTextChunk(tail);
+                    } finally {
+                        try { reader.releaseLock(); } catch (_) {}
+                    }
+                } else {
+                    armTimer(initTimeoutMs);
+                    const fullText = await response.text();
+                    const sliceSize = 65536;
+                    for (let pos = 0; pos < fullText.length; pos += sliceSize) {
+                        await processTextChunk(fullText.slice(pos, pos + sliceSize));
+                    }
+                }
+
+                if (pendingQuote) {
+                    pendingQuote = false;
+                    inQuotes = false;
+                }
+                if (!checkedHtml && firstChunkBuf) {
+                    const trimmedLead = firstChunkBuf.replace(/^\uFEFF/, '').trimStart();
+                    if (/^(<!doctype\s+html|<html\b)/i.test(trimmedLead)) {
+                        throw new Error('Received HTML error page instead of CSV');
+                    }
+                }
+                if (field.length > 0 || row.length > 0) {
+                    row.push(field);
+                    emitRow(row);
+                }
+
+                clearTimer();
+                if (headers === null) {
+                    throw new Error('Empty CSV response');
+                }
+                return { headers, rowCount };
+            } catch (error) {
+                clearTimer();
+                lastError = error;
+                if (attempt < maxRetries) {
+                    await new Promise((r) => setTimeout(r, 700 * attempt));
+                }
+            }
+        }
+
+        throw lastError || new Error('CSV stream fetch failed');
+    };
+
+    const runWithConcurrency = async (taskFns, concurrency = 3) => {
         const results = new Array(taskFns.length);
         let nextIndex = 0;
 
@@ -709,6 +1140,7 @@
     };
 
     NPD.utils = {
+        isMobileDevice,
         normalizeText,
         clearNormalizeCache,
         cleanCurrency,
@@ -716,6 +1148,11 @@
         parseMonthInfo,
         sanitizeSalesRow,
         sanitizeBudgetRow,
+        buildHeaderIndexMap,
+        createSalesColResolver,
+        addSalesColsToRollup,
+        sanitizeBudgetRowFromCols,
+        streamFetchCSVRows,
         isChainBasedChannel,
         resolveAccountName,
         getImgFilename,

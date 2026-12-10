@@ -97,6 +97,18 @@
 
     const UPDATE_LOGS = [
         {
+            version: 'v2.7.0',
+            date: '10 Dec 2026',
+            badge: 'Mobile & Perf',
+            badgeColor: 'bg-[#0071e3] text-white',
+            title: 'Streaming CSV Rollup Engine & Mobile Anti-Loop Architecture',
+            highlights: [
+                'Streaming Chunked CSV Parser & Lossless Rollup: ประมวลผลและรวมยอดระดับเดือนแบบสตรีมมิงทันทีระหว่างดาวน์โหลด ลดการใช้ RAM และแคชลงกว่า 10 เท่าโดยยังคงความแม่นยำ 100% เท่าเดิมทุกตัวเลข ป้องกันเบราว์เซอร์มือถือค้างหรือรีโหลดซ้ำจากหน่วยความจำเต็ม (OOM Crash Loop)',
+                'Mobile Cache Freshness TTL & Safe IndexedDB: เปิดใช้งานแคชทันทีโดยไม่โหลดไฟล์ใหญ่ซ้ำอัตโนมัติหากข้อมูลยังใหม่อยู่ (< 30 นาทีบนมือถือ / < 15 นาทีบนเดสก์ท็อป) พร้อมระบบตัด Timeout และล้างแคชรุ่นเก่าอัตโนมัติ',
+                'Adaptive Cellular Concurrency & Live Progress: ปรับลดการดึงไฟล์พร้อมกันบนมือถือ (2 ไฟล์ตอนซิงก์แรก / 1 ไฟล์พื้นหลัง) ขยาย Stall Timeout และแสดงแถบความคืบหน้าจำนวนชีตในหน้าต่าง Data Sync Status'
+            ]
+        },
+        {
             version: 'v2.6.1',
             date: '10 Dec 2026',
             badge: 'Double A CI',
@@ -297,11 +309,16 @@
         BRAND_OVERRIDES,
         PRECOMPILED_BRAND_REGEXES,
         VOLUME_PIN_SHA256,
-        FETCH_TIMEOUT_MS: 20000,
-        FETCH_CONCURRENCY: 6,
-        MAX_TEXT_CACHE_SIZE: 25000,
+        FETCH_TIMEOUT_MS: 35000,
+        STREAM_STALL_TIMEOUT_MS: 25000,
+        FETCH_CONCURRENCY: 3,
+        MAX_TEXT_CACHE_SIZE: 15000,
         CACHE_DB_NAME: 'npd_dashboard_cache_v2',
         CACHE_STORE_NAME: 'snapshots',
-        CACHE_KEY: 'dataset_v2_3'
+        CACHE_KEY: 'dataset_v2_7_rollup',
+        LEGACY_CACHE_KEYS: ['dataset_v2_3'],
+        CACHE_TTL_DESKTOP_MS: 15 * 60 * 1000,
+        CACHE_TTL_MOBILE_MS: 30 * 60 * 1000,
+        IDB_TIMEOUT_MS: 3000
     };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
