@@ -7,14 +7,14 @@
         const rootEl = typeof document !== 'undefined' ? document.getElementById('root') : null;
         if (!rootEl) return;
         rootEl.innerHTML = `
-            <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;color:#1d1d1f;">
-                <div style="max-width:440px;width:100%;background:#fff;border-radius:24px;padding:32px;box-shadow:0 12px 36px rgba(0,0,0,0.08);border:1px solid rgba(0,0,0,0.06);text-align:center;">
+            <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#F4F8FF;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;color:#0B1B48;">
+                <div style="max-width:440px;width:100%;background:#fff;border-radius:24px;padding:32px;box-shadow:0 12px 36px rgba(11,27,72,0.08);border:1px solid rgba(0,68,235,0.10);text-align:center;">
                     <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,59,48,0.1);color:#ff3b30;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px;font-weight:700;">!</div>
                     <h1 style="font-size:18px;font-weight:800;margin:0 0 8px;">Unable to Load Required Libraries</h1>
-                    <p style="font-size:13px;color:#86868b;line-height:1.6;margin:0 0 20px;">
+                    <p style="font-size:13px;color:#435780;line-height:1.6;margin:0 0 20px;">
                         Some external scripts (${missingLibs.join(', ')}) could not be loaded. Please check your network connection and reload the page.
                     </p>
-                    <button type="button" onclick="window.location.reload()" style="width:100%;padding:12px 20px;border:none;border-radius:12px;background:#0071e3;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">
+                    <button type="button" onclick="window.location.reload()" style="width:100%;padding:12px 20px;border:none;border-radius:12px;background:#0044EB;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">
                         Reload Dashboard
                     </button>
                 </div>
@@ -60,6 +60,7 @@
     } = Icons;
 
     const {
+        DoubleAWordmark, DoubleATopRibbon, DoubleASidebarArt,
         SafeWidget, FilterDropdown, MultiSelectDropdown, MobileFilterDrawer,
         ExecutiveSkeleton, SyncStatusSlot,
         PortfolioSummaryWidget, KPIYTDWidget, KPITargetWidget, KPIForecastWidget, KPIPlanWidget,
@@ -584,24 +585,20 @@
                 'aside',
                 {
                     'aria-label': 'Primary Navigation',
-                    className: `no-print apple-sidebar apple-glass-chrome fixed lg:relative inset-y-0 left-0 border-r flex flex-col justify-between shrink-0 z-50 lg:z-40 shadow-[4px_0_24px_rgba(0,0,0,0.06)] lg:shadow-none transition-all duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0 lg:ml-0' : '-translate-x-full apple-sidebar-closed pointer-events-none lg:pointer-events-auto'}`
+                    className: `no-print apple-sidebar da-sidebar-accent-edge apple-glass-chrome fixed lg:relative inset-y-0 left-0 border-r flex flex-col justify-between shrink-0 z-50 lg:z-40 shadow-[4px_0_24px_rgba(0,0,0,0.06)] lg:shadow-none transition-all duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0 lg:ml-0' : '-translate-x-full apple-sidebar-closed pointer-events-none lg:pointer-events-auto'}`
                 },
                 h(
                     'div',
                     { className: 'flex flex-col h-full' },
                     h(
                         'div',
-                        { className: 'px-5 py-4 border-b border-black/5 flex items-center justify-between' },
+                        { className: 'da-sidebar-brand' },
+                        h(DoubleASidebarArt),
                         h(
                             'div',
-                            { className: 'flex items-center gap-3' },
-                            h('div', { className: 'bg-[#0071e3] p-2 rounded-xl shadow-[0_2px_8px_rgba(0,113,227,0.28)]' }, h(Activity, { className: 'w-5 h-5 text-white' })),
-                            h(
-                                'div',
-                                null,
-                                h('h1', { className: 'apple-display-title text-sm leading-tight' }, 'NPD Performance'),
-                                h('p', { className: 'text-[11px] text-[#0071e3] font-semibold tracking-wide mt-0.5' }, 'Dashboard 2026')
-                            )
+                            { className: 'relative z-10 min-w-0' },
+                            h(DoubleAWordmark, { variant: 'blue', size: 'md' }),
+                            h('p', { className: 'text-[10px] font-bold uppercase tracking-wider text-[#86868b] mt-1 truncate' }, 'Non-paper 2026')
                         ),
                         h(
                             'button',
@@ -609,7 +606,7 @@
                                 type: 'button',
                                 onClick: () => setIsSidebarOpen(false),
                                 'aria-label': 'Close Sidebar',
-                                className: 'lg:hidden p-2 rounded-full bg-[#f5f5f7] text-[#86868b] hover:text-[#1d1d1f]'
+                                className: 'relative z-10 shrink-0 lg:hidden p-2 rounded-full bg-[#f5f5f7] text-[#86868b] hover:text-[#1d1d1f]'
                             },
                             h(X, { className: 'w-4 h-4' })
                         )
@@ -688,7 +685,7 @@
                             h('span', { className: 'flex items-center gap-2' }, h(History, { className: 'w-3.5 h-3.5 text-[#0071e3] group-hover:rotate-[-20deg] transition-transform' }), h('span', null, 'Update Log')),
                             h('span', { className: 'flex items-center gap-1.5' }, h('span', { className: 'text-[11px] font-bold text-[#0071e3] bg-[#0071e3]/10 px-2 py-0.5 rounded-full' }, UPDATE_LOGS[0].version), h(ChevronRight, { className: 'w-3.5 h-3.5 text-[#86868b]' }))
                         ),
-                        h('div', { className: 'text-center text-[11px] text-[#86868b] font-medium pt-0.5' }, `NPD Team • ${UPDATE_LOGS[0].date}`)
+                        h('div', { className: 'text-center text-[11px] text-[#86868b] font-medium pt-0.5' }, `Double A NPD • ${UPDATE_LOGS[0].date}`)
                     )
                 )
             ),
@@ -699,6 +696,7 @@
                 h(
                     'header',
                     { className: 'no-print apple-glass-chrome border-b sticky top-0 z-30 shrink-0 transition-opacity duration-300' },
+                    h(DoubleATopRibbon, { subtitle: 'NON-PAPER PERFORMANCE 2026' }),
                     h(
                         'div',
                         { className: 'px-4 sm:px-6 lg:px-8 pt-3 pb-2.5 flex flex-col gap-2.5' },
@@ -876,14 +874,19 @@
                         // Print-Only Executive Report Masthead
                         h(
                             'div',
-                            { className: 'print-only mb-6 pb-4 border-b-2 border-[#1d1d1f]' },
+                            { className: 'print-only mb-6 pb-4 border-b-2 border-[#0071e3]' },
+                            h(
+                                'div',
+                                { className: 'mb-3 rounded-lg overflow-hidden' },
+                                h(DoubleATopRibbon, { subtitle: 'EXECUTIVE PERFORMANCE REPORT 2026', forPrint: true })
+                            ),
                             h(
                                 'div',
                                 { className: 'flex justify-between items-start gap-4' },
                                 h(
                                     'div',
                                     null,
-                                    h('div', { className: 'text-[10px] font-extrabold text-[#0071e3] uppercase tracking-wider' }, 'Non-paper Performance Dashboard 2026 • Executive Report'),
+                                    h('div', { className: 'text-[10px] font-extrabold text-[#0071e3] uppercase tracking-wider' }, 'Double A • Non-paper Performance Dashboard 2026 • Executive Report'),
                                     h('h1', { className: 'text-xl font-extrabold text-[#1d1d1f] mt-0.5' }, activeTabMeta?.label || activeTab),
                                     h(
                                         'p',
@@ -1011,7 +1014,7 @@
                                 ),
                                 activeTab === 'Volume' && h(SafeWidget, null, h(VolumeDashboardView, { filteredData, monthsList: MONTHS_LIST }))
                             ),
-                        h('footer', { className: 'w-full text-center mt-12 pb-6 text-[#86868b] font-medium text-xs sm:text-sm' }, 'NPD Performance Insights © 2026')
+                        h('footer', { className: 'w-full text-center mt-12 pb-6 text-[#86868b] font-medium text-xs sm:text-sm' }, 'Double A • Non-paper Performance Insights © 2026')
                     )
                 ),
                 // Mobile Bottom Liquid Glass Tab Bar (< 1024px)
@@ -1051,6 +1054,7 @@
                 h(
                     'div',
                     { className: 'apple-modal-sheet rounded-[24px] shadow-2xl w-full max-w-lg overflow-hidden' },
+                    h('div', { className: 'da-modal-ci-strip', 'aria-hidden': 'true' }),
                     h(
                         'div',
                         { className: 'flex justify-between items-center p-5 border-b border-black/5 relative' },
@@ -1119,6 +1123,7 @@
                 h(
                     'div',
                     { className: 'apple-modal-sheet rounded-[24px] shadow-2xl w-full max-w-sm overflow-hidden' },
+                    h('div', { className: 'da-modal-ci-strip', 'aria-hidden': 'true' }),
                     h(
                         'div',
                         { className: 'flex justify-between items-center p-5 border-b border-black/5 relative' },
@@ -1158,6 +1163,7 @@
                 h(
                     'div',
                     { className: 'apple-modal-sheet rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-200' },
+                    h('div', { className: 'da-modal-ci-strip', 'aria-hidden': 'true' }),
                     h(
                         'div',
                         { className: 'flex justify-between items-center p-5 sm:p-6 border-b border-black/5 bg-[#f5f5f7]/60' },

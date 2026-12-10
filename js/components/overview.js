@@ -94,7 +94,7 @@
     const KPIYTDWidget = memo(function KPIYTDWidget({ kpi }) {
         return h(
             'div',
-            { className: 'apple-kpi-card animate-in fade-in zoom-in-95 duration-500 delay-75' },
+            { className: 'apple-kpi-card da-kpi-royal animate-in fade-in zoom-in-95 duration-500 delay-75' },
             h(
                 'div',
                 { className: 'flex justify-between items-center mb-3 gap-2' },
@@ -121,7 +121,7 @@
 
         return h(
             'div',
-            { className: `apple-kpi-card animate-in fade-in zoom-in-95 duration-500 delay-100 ${kpi.target26 === null ? 'opacity-60 grayscale' : ''}` },
+            { className: `apple-kpi-card da-kpi-periwinkle animate-in fade-in zoom-in-95 duration-500 delay-100 ${kpi.target26 === null ? 'opacity-60 grayscale' : ''}` },
             h(
                 'div',
                 { className: 'flex justify-between items-center mb-3 gap-2' },
@@ -132,14 +132,14 @@
                     hasPace && h(
                         InfoPopover,
                         null,
-                        h('span', { className: 'font-semibold text-[#af52de]' }, 'YTD Pace Benchmark:'),
+                        h('span', { className: 'font-semibold', style: { color: 'var(--da-periwinkle)' } }, 'YTD Pace Benchmark:'),
                         h('br'),
                         kpi.paceBasis === 'seasonal'
                             ? 'คำนวณเป้าสะสมที่ควรทำได้ ณ เดือนปัจจุบัน โดยถ่วงน้ำหนักตามสัดส่วนฤดูกาลจริงของปี 2025 (Seasonality-Weighted YTD Target)'
                             : 'คำนวณเป้าสะสมตามสัดส่วนจำนวนเดือนที่ผ่านไป (Linear Time-Elapsed Target)'
                     )
                 ),
-                h('div', { className: 'bg-[#af52de]/10 p-2 rounded-full shrink-0' }, h(Target, { className: 'w-4 h-4 text-[#af52de]' }))
+                h('div', { className: 'p-2 rounded-full shrink-0', style: { backgroundColor: 'var(--accent-periwinkle-tint)' } }, h(Target, { className: 'w-4 h-4', style: { color: 'var(--da-periwinkle)' } }))
             ),
             h(
                 'div',
@@ -190,7 +190,7 @@
     const KPIForecastWidget = memo(function KPIForecastWidget({ kpi, showForecast, setShowForecast }) {
         return h(
             'div',
-            { className: `apple-kpi-card animate-in fade-in zoom-in-95 duration-500 delay-150 ${kpi.forecast26 === null ? 'opacity-60 grayscale' : ''}` },
+            { className: `apple-kpi-card da-kpi-cyan animate-in fade-in zoom-in-95 duration-500 delay-150 ${kpi.forecast26 === null ? 'opacity-60 grayscale' : ''}` },
             h(
                 'div',
                 { className: 'flex justify-between items-center mb-3 gap-2' },
@@ -271,7 +271,7 @@
     const KPIPlanWidget = memo(function KPIPlanWidget({ kpi }) {
         return h(
             'div',
-            { className: `apple-kpi-card animate-in fade-in zoom-in-95 duration-500 delay-200 ${kpi.plan27 === null ? 'opacity-60 grayscale' : ''}` },
+            { className: `apple-kpi-card da-kpi-navy animate-in fade-in zoom-in-95 duration-500 delay-200 ${kpi.plan27 === null ? 'opacity-60 grayscale' : ''}` },
             h(
                 'div',
                 { className: 'flex justify-between items-center mb-3 gap-2' },
@@ -322,9 +322,9 @@
             'g',
             { className: 'cursor-pointer', onClick: handleOpen },
             h('rect', { x: cx - 48, y: cy - 46, width: 96, height: 66, fill: 'transparent' }),
-            h('text', { x: cx, y: cy - 6, fill: '#0066cc', textAnchor: 'middle', fontSize: 11, fontWeight: 700 }, formatted),
-            h('circle', { cx: cx, cy: cy + 10, r: 5, fill: '#fff', stroke: '#0071e3', strokeWidth: 2.5 }),
-            h('circle', { cx: cx, cy: cy + 10, r: 14, fill: '#0071e3', opacity: 0.3, className: 'no-print animate-ping', style: { transformOrigin: `${cx}px ${cy + 10}px`, animationDuration: '2s' } }),
+            h('text', { x: cx, y: cy - 6, fill: '#0044EB', textAnchor: 'middle', fontSize: 11, fontWeight: 700 }, formatted),
+            h('circle', { cx: cx, cy: cy + 10, r: 5, fill: '#fff', stroke: '#0044EB', strokeWidth: 2.5 }),
+            h('circle', { cx: cx, cy: cy + 10, r: 14, fill: '#0044EB', opacity: 0.25, className: 'no-print animate-ping', style: { transformOrigin: `${cx}px ${cy + 10}px`, animationDuration: '2s' } }),
             h('rect', { x: cx - 45, y: cy - 42, width: 90, height: 17, rx: 8.5, fill: '#ff9500', opacity: 0.96, className: 'no-print' }),
             h('text', { x: cx, y: cy - 30.5, fill: '#fff', textAnchor: 'middle', fontSize: 8, fontWeight: 700, className: 'no-print', style: { pointerEvents: 'none' } }, 'TAP FOR INSIGHTS')
         );
@@ -455,8 +455,9 @@
                                 h(
                                     'linearGradient',
                                     { id: 'color26', x1: '0', y1: '0', x2: '0', y2: '1' },
-                                    h('stop', { offset: '5%', stopColor: '#0071e3', stopOpacity: 0.3 }),
-                                    h('stop', { offset: '95%', stopColor: '#0071e3', stopOpacity: 0 })
+                                    h('stop', { offset: '5%', stopColor: '#0044EB', stopOpacity: 0.24 }),
+                                    h('stop', { offset: '55%', stopColor: '#00DEFF', stopOpacity: 0.08 }),
+                                    h('stop', { offset: '95%', stopColor: '#00DEFF', stopOpacity: 0 })
                                 )
                             ),
                             h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: theme.gridStroke }),
@@ -497,6 +498,7 @@
                     h(
                         'div',
                         { className: 'apple-modal-sheet rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-200' },
+                        h('div', { className: 'da-modal-ci-strip', 'aria-hidden': 'true' }),
                         h(
                             'div',
                             { className: 'p-5 border-b border-black/5 flex justify-between items-start bg-[#f5f5f7]/60' },
@@ -1082,8 +1084,8 @@
                                         h(
                                             'linearGradient',
                                             { id: 'colorDeepDive', x1: '0', y1: '0', x2: '0', y2: '1' },
-                                            h('stop', { offset: '5%', stopColor: '#30b0c7', stopOpacity: 0.4 }),
-                                            h('stop', { offset: '95%', stopColor: '#30b0c7', stopOpacity: 0 })
+                                            h('stop', { offset: '5%', stopColor: '#00B8E6', stopOpacity: 0.32 }),
+                                            h('stop', { offset: '95%', stopColor: '#00B8E6', stopOpacity: 0 })
                                         )
                                     ),
                                     h(CartesianGrid, { strokeDasharray: '3 3', vertical: false, stroke: theme.gridStroke }),
@@ -1096,7 +1098,7 @@
                                     }),
                                     h(
                                         Area,
-                                        { type: 'monotone', dataKey: 'sales26', name: '2026 Sales', stroke: '#30b0c7', strokeWidth: 3, fillOpacity: 1, fill: 'url(#colorDeepDive)', dot: { r: 4, fill: '#30b0c7' }, activeDot: { r: 6, strokeWidth: 0 } },
+                                        { type: 'monotone', dataKey: 'sales26', name: '2026 Sales', stroke: '#0044EB', strokeWidth: 3, fillOpacity: 1, fill: 'url(#colorDeepDive)', dot: { r: 4, fill: '#0044EB' }, activeDot: { r: 6, strokeWidth: 0 } },
                                         h(LabelList, { dataKey: 'sales26', position: 'top', content: renderCustomLabel })
                                     ),
                                     show2025Trend && h(Line, { type: 'monotone', dataKey: 'sales25', name: '2025 Sales', stroke: theme.prevYearStroke, strokeWidth: 2, strokeDasharray: '5 5', dot: { r: 4, fill: theme.prevYearStroke }, activeDot: { r: 6, strokeWidth: 0 } })
@@ -1348,7 +1350,7 @@
                 h(
                     'h3',
                     { className: 'text-sm font-bold text-[#1d1d1f] flex items-center gap-2 relative z-10' },
-                    h(Sparkles, { className: 'w-5 h-5 text-[#af52de] group-hover:scale-110 transition-transform' }),
+                    h(Sparkles, { className: 'w-5 h-5 text-[#0071e3] group-hover:scale-110 transition-transform' }),
                     'แตะเพื่อเปิดบทวิเคราะห์เชิงลึกสำหรับผู้บริหาร (Deep-Dive Executive Synthesis)'
                 )
             );
@@ -1367,7 +1369,7 @@
                     h(
                         'div',
                         { className: 'flex items-center gap-2' },
-                        h(Sparkles, { className: 'w-5 h-5 text-[#af52de]' }),
+                        h(Sparkles, { className: 'w-5 h-5 text-[#0071e3]' }),
                         h('h3', { className: 'text-base font-extrabold text-[#1d1d1f] tracking-tight' }, 'Executive Synthesis • บทวิเคราะห์เจาะลึกเชิงกลยุทธ์ (6-Pillar Intelligence)')
                     ),
                     h('p', { className: 'text-xs text-[#86868b] font-medium mt-1' }, `ประมวลผลอัตโนมัติจากข้อมูลจริงตามตัวกรองปัจจุบัน (ครอบคลุมข้อมูล ${monthsCount26} เดือนที่เลือก จากทั้งหมด ${pacingMonths} เดือนของปี 2026)`)
@@ -1433,7 +1435,7 @@
                         h(
                             'div',
                             { className: 'flex items-center justify-between mb-2' },
-                            h('span', { className: 'text-[11px] uppercase font-extrabold text-[#af52de] flex items-center gap-1.5' }, h(TrendingUp, { className: 'w-3.5 h-3.5' }), ' 2. โมเมนตัม YoY & ความพร้อมสู่ปี 2027'),
+                            h('span', { className: 'text-[11px] uppercase font-extrabold text-[#0071e3] flex items-center gap-1.5' }, h(TrendingUp, { className: 'w-3.5 h-3.5' }), ' 2. โมเมนตัม YoY & ความพร้อมสู่ปี 2027'),
                             h('span', { className: `text-[10px] font-bold px-2 py-0.5 rounded-md ${isGrowing ? 'bg-[#34c759]/10 text-[#34c759]' : 'bg-[#ff3b30]/10 text-[#ff3b30]'}` }, `${isGrowing ? '▲' : '▼'} ${Math.abs(growthYoY || 0).toFixed(1)}% YoY`)
                         ),
                         h(
@@ -1576,7 +1578,7 @@
                 // Pillar 6
                 h(
                     'div',
-                    { className: 'flex flex-col justify-between bg-gradient-to-br from-[#1d1d1f] to-[#2c2c2e] text-white p-4 rounded-[18px] shadow-md' },
+                    { className: 'flex flex-col justify-between da-playbook-card text-white p-4 rounded-[18px] shadow-md' },
                     h(
                         'div',
                         null,

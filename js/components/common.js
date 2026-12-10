@@ -54,36 +54,96 @@
         return h(ErrorBoundary, null, children);
     });
 
-    // Apple Adaptive Theme Hook for SVG/Recharts (matches CSS prefers-color-scheme: dark)
+    // Double A CI Theme Tokens for SVG/Recharts (Royal Blue, Electric Cyan, Periwinkle, Deep Navy)
     const getAppleThemeTokens = (isDark) => ({
         isDark: Boolean(isDark),
-        gridStroke: isDark ? 'rgba(235, 235, 245, 0.14)' : 'rgba(60, 60, 67, 0.10)',
-        axisText: isDark ? '#aeaeb2' : '#59595e',
-        cursorFill: isDark ? 'rgba(235, 235, 245, 0.08)' : 'rgba(118, 118, 128, 0.10)',
-        cursorStroke: isDark ? 'rgba(235, 235, 245, 0.24)' : 'rgba(60, 60, 67, 0.20)',
+        gridStroke: isDark ? 'rgba(235, 235, 245, 0.14)' : 'rgba(0, 68, 235, 0.08)',
+        axisText: isDark ? '#aeaeb2' : '#435780',
+        cursorFill: isDark ? 'rgba(235, 235, 245, 0.08)' : 'rgba(0, 68, 235, 0.06)',
+        cursorStroke: isDark ? 'rgba(235, 235, 245, 0.24)' : 'rgba(0, 68, 235, 0.28)',
         tooltipStyle: {
             borderRadius: '14px',
-            border: isDark ? '1px solid rgba(235, 235, 245, 0.16)' : '1px solid rgba(60, 60, 67, 0.12)',
-            boxShadow: isDark ? '0 14px 36px rgba(0, 0, 0, 0.65)' : '0 10px 30px rgba(0, 0, 0, 0.12)',
+            border: isDark ? '1px solid rgba(235, 235, 245, 0.16)' : '1px solid rgba(0, 68, 235, 0.14)',
+            boxShadow: isDark ? '0 14px 36px rgba(0, 0, 0, 0.65)' : '0 12px 32px rgba(11, 27, 72, 0.14)',
             fontSize: '12px',
             fontWeight: '500',
-            backgroundColor: isDark ? 'rgba(44, 44, 46, 0.95)' : 'rgba(255, 255, 255, 0.94)',
-            color: isDark ? '#f5f5f7' : '#1d1d1f',
+            backgroundColor: isDark ? 'rgba(11, 27, 72, 0.95)' : 'rgba(255, 255, 255, 0.97)',
+            color: isDark ? '#f4f8ff' : '#0B1B48',
             backdropFilter: 'blur(16px)'
         },
-        legendStyle: { fontSize: '12px', fontWeight: '500', color: isDark ? '#aeaeb2' : '#59595e' },
-        prevYearStroke: isDark ? '#98989d' : '#636366',
-        actualStroke: isDark ? '#0a84ff' : '#0071e3',
-        projectionStroke: isDark ? '#ff9f0a' : '#d46b00',
-        totalStroke: isDark ? '#f5f5f7' : '#1d1d1f',
-        negativeStroke: isDark ? '#ff6961' : '#c41e15',
-        othersFill: isDark ? '#3a3a3c' : '#d1d1d6',
-        surfaceHighlight: isDark ? '#1c1c1e' : '#ffffff'
+        legendStyle: { fontSize: '12px', fontWeight: '600', color: isDark ? '#aeaeb2' : '#435780' },
+        prevYearStroke: isDark ? '#98989d' : '#7B8FB8',
+        actualStroke: isDark ? '#00DEFF' : '#0044EB',
+        projectionStroke: isDark ? '#FBBF24' : '#E68A00',
+        totalStroke: isDark ? '#f4f8ff' : '#0B1B48',
+        negativeStroke: isDark ? '#ff6961' : '#C81E1E',
+        othersFill: isDark ? '#3a3a3c' : '#C7D8F5',
+        surfaceHighlight: isDark ? '#0B1B48' : '#FFFFFF'
     });
 
     const LIGHT_THEME_TOKENS = getAppleThemeTokens(false);
 
     const useAppleTheme = () => LIGHT_THEME_TOKENS;
+
+    // Official Double A Bold Italic Wordmark (Matches PDF Page 1 Brand Typography)
+    const DoubleAWordmark = memo(function DoubleAWordmark({ variant = 'blue', size = 'md', className = '' }) {
+        const fontSize = size === 'lg' ? '22px' : (size === 'sm' ? '15px' : '18px');
+        const colorClass = variant === 'white' ? 'da-wordmark--white' : 'da-wordmark--blue';
+        return h(
+            'span',
+            {
+                className: `da-wordmark ${colorClass} ${className}`,
+                style: { fontSize },
+                'aria-label': 'Double A'
+            },
+            'Double A'
+        );
+    });
+
+    // Official Double A PDF Page 2 Top Corporate Ribbon (White Left -> Cyan/Periwinkle Cut -> Royal Blue Bar)
+    const DoubleATopRibbon = memo(function DoubleATopRibbon({ subtitle = 'NON-PAPER PERFORMANCE 2026', forPrint = false }) {
+        return h(
+            'div',
+            { className: `da-top-ci-ribbon ${forPrint ? 'da-print-ci-ribbon' : ''}` },
+            h('div', { className: 'da-top-ci-left-white' }),
+            h(
+                'svg',
+                {
+                    className: 'da-top-ci-wedge',
+                    viewBox: '0 0 112 36',
+                    preserveAspectRatio: 'none',
+                    'aria-hidden': 'true'
+                },
+                h('polygon', { points: '0,0 30,0 37.71,23.14 12,36 0,36', fill: '#FFFFFF' }),
+                h('polygon', { points: '30,0 84,0 37.71,23.14', fill: '#00DEFF' }),
+                h('polygon', { points: '37.71,23.14 42,36 12,36', fill: '#4D7BF3' }),
+                h('polygon', { points: '84,0 112,0 112,36 42,36 37.71,23.14', fill: '#0044EB' })
+            ),
+            h(
+                'div',
+                { className: 'da-top-ci-bar' },
+                h('span', { className: 'da-top-ci-tag hidden sm:inline' }, subtitle),
+                h('span', { className: 'da-top-ci-divider hidden sm:inline-block', 'aria-hidden': 'true' }),
+                h(DoubleAWordmark, { variant: 'white', size: 'md' })
+            )
+        );
+    });
+
+    // Official Double A PDF Page 1 Left Geometric Diagonal Art (Cyan + Royal Blue Overlap + Periwinkle)
+    const DoubleASidebarArt = memo(function DoubleASidebarArt() {
+        return h(
+            'svg',
+            {
+                className: 'da-sidebar-ci-svg',
+                viewBox: '0 0 108 82',
+                preserveAspectRatio: 'xMinYMid slice',
+                'aria-hidden': 'true'
+            },
+            h('polygon', { points: '12,0 104,0 25.54,34.70', fill: '#00DEFF' }),
+            h('polygon', { points: '0,0 12,0 25.54,34.70 0,46', fill: '#0044EB' }),
+            h('polygon', { points: '0,46 25.54,34.70 44,82 0,82', fill: '#4D7BF3' })
+        );
+    });
 
     // Portal wrapper ensuring modals always mount on document.body (immune to parent CSS transforms/animations)
     const ModalPortal = function ModalPortal({ children }) {
@@ -227,7 +287,7 @@
                     onClick: handleToggle,
                     'aria-expanded': isOpen,
                     'aria-haspopup': 'listbox',
-                    className: `flex items-center gap-2 text-sm font-medium text-[#1d1d1f] bg-[#e8e8ed] hover:bg-[#d1d1d6] px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-[38px] rounded-xl transition-colors justify-between border border-black/5 ${fullWidth ? 'w-full' : 'min-w-[140px] sm:min-w-[148px]'}`
+                    className: `flex items-center gap-2 text-sm font-medium text-[#1d1d1f] bg-white hover:bg-[#e8e8ed] px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-[38px] rounded-xl transition-colors justify-between border border-black/10 shadow-sm ${fullWidth ? 'w-full' : 'min-w-[140px] sm:min-w-[148px]'}`
                 },
                 h(
                     'div',
@@ -347,7 +407,7 @@
                     onClick: handleToggle,
                     'aria-expanded': isOpen,
                     'aria-haspopup': 'listbox',
-                    className: `flex items-center gap-2 text-sm font-medium text-[#1d1d1f] bg-[#e8e8ed] hover:bg-[#d1d1d6] px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-[38px] rounded-xl transition-colors justify-between border border-black/5 ${fullWidth ? 'w-full' : 'min-w-[140px] sm:min-w-[148px]'}`
+                    className: `flex items-center gap-2 text-sm font-medium text-[#1d1d1f] bg-white hover:bg-[#e8e8ed] px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-[38px] rounded-xl transition-colors justify-between border border-black/10 shadow-sm ${fullWidth ? 'w-full' : 'min-w-[140px] sm:min-w-[148px]'}`
                 },
                 h(
                     'div',
@@ -690,6 +750,9 @@
     NPD.components = NPD.components || {};
     Object.assign(NPD.components, {
         useAppleTheme,
+        DoubleAWordmark,
+        DoubleATopRibbon,
+        DoubleASidebarArt,
         ErrorBoundary,
         SafeWidget,
         ModalPortal,

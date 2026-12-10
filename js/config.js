@@ -59,17 +59,17 @@
     };
 
     const GROUP_HEX = {
-        DACARE: '#0071e3',
-        DATISSUE: '#32ade6',
-        DAOS: '#ff9500',
-        DABATTERY: '#ffcc00',
-        DASP: '#30b0c7',
-        DANB: '#5e5ce6',
-        QUALITY: '#34c759',
-        DALIFESTYLE: '#af52de'
+        DACARE: '#0044EB',
+        DATISSUE: '#00B8E6',
+        DAOS: '#F59E0B',
+        DABATTERY: '#D97706',
+        DASP: '#0086B3',
+        DANB: '#4D7BF3',
+        QUALITY: '#16A34A',
+        DALIFESTYLE: '#6D28D9'
     };
 
-    const APPLE_PALETTE = ['#0071e3', '#34c759', '#ff9500', '#ff3b30', '#af52de', '#32ade6', '#ff2d55', '#5856d6'];
+    const APPLE_PALETTE = ['#0044EB', '#00B8E6', '#4D7BF3', '#002B96', '#16A34A', '#F59E0B', '#EF4444', '#6D28D9'];
 
     const MONTHS_LIST = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const MONTH_MAP = {
@@ -96,6 +96,18 @@
     const VOLUME_PIN_SHA256 = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
 
     const UPDATE_LOGS = [
+        {
+            version: 'v2.6.0',
+            date: '10 Dec 2026',
+            badge: 'Double A CI',
+            badgeColor: 'bg-[#0071e3] text-white',
+            title: 'Double A Corporate Identity (CI) Theme Redesign',
+            highlights: [
+                'Official Double A CI Geometry: นำแถบเรขาคณิตสีฟ้า-น้ำเงิน-ไซแอนที่เป็นเอกลักษณ์จาก Template CI (หน้าปกและหน้าเนื้อหา) มาประยุกต์ใช้บนแถบหัวกระดาษด้านบน (Top CI Ribbon), แถบเมนูด้านข้าง (Sidebar Hero), หน้าต่าง Modal และหัวรายงานสำหรับพิมพ์ PDF',
+                'Double A Color Palette & Typography: ปรับโทนสีทั้งแดชบอร์ดเป็น Double A Royal Blue (#0044EB), Electric Cyan (#00DEFF), Periwinkle Blue (#4D7BF3) และ Deep Navy (#0B1B48) บนพื้นหลังสีขาวสะอาดตา พร้อมฟอนต์ Plus Jakarta Sans & Noto Sans Thai ที่รองรับภาษาไทย-อังกฤษคมชัด',
+                'Harmonized Executive Charts & KPI Cards: อัปเดตชุดสีกราฟ Recharts การ์ด KPI 4 ใบ การ์ด NPD Vitality และกล่องกลยุทธ์ Executive Playbook ให้กลมกลืนเป็นอัตลักษณ์องค์กร Double A ครบทั้ง 5 แท็บ'
+            ]
+        },
         {
             version: 'v2.5.0',
             date: '08 Dec 2026',

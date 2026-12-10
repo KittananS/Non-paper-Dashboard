@@ -150,7 +150,7 @@
                             contentStyle: theme.tooltipStyle,
                             formatter: (v) => `฿${(v || 0).toFixed(2)}/${unit}`
                         }),
-                        h(Line, { type: 'monotone', dataKey: 'ASP', stroke: '#af52de', strokeWidth: 3, dot: { r: 4, fill: '#af52de' }, activeDot: { r: 6 }, connectNulls: true })
+                        h(Line, { type: 'monotone', dataKey: 'ASP', stroke: '#4D7BF3', strokeWidth: 3, dot: { r: 4, fill: '#4D7BF3' }, activeDot: { r: 6 }, connectNulls: true })
                     )
                 )
             ),

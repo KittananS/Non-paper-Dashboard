@@ -1,75 +1,94 @@
 /* ==========================================================================
-   Apple Human Interface Guidelines Design System Layer
-   Grounded in Apple HIG (Color, Typography, Layout, Materials, Dark Mode, Accessibility)
+   Double A Corporate Identity (CI) Design System Layer
+   Faithfully aligned to the official Double A Presentation Template CI (PDF)
+   Palette: Double A Royal Blue (#0044EB), Electric Cyan (#00DEFF),
+            Periwinkle Blue (#4D7BF3), Deep Navy (#0B1B48), Pure White (#FFFFFF)
    ========================================================================== */
 
 :root {
     color-scheme: light;
 
-    /* Semantic Content Layer Surfaces (Opaque, never Liquid Glass) */
-    --surface-canvas: #f5f5f7;
-    --surface-card: #ffffff;
-    --surface-card-secondary: #f2f2f7;
-    --surface-card-hover: #e8e8ed;
-    --surface-rail: rgba(118, 118, 128, 0.12);
-    --surface-input: #f2f2f7;
+    /* Official Double A CI Brand Tokens (Extracted from Template CI PDF) */
+    --da-royal: #0044EB;
+    --da-royal-hover: #0036C4;
+    --da-royal-deep: #002B96;
+    --da-navy: #0B1B48;
+    --da-cyan: #00DEFF;
+    --da-cyan-mid: #00B8E6;
+    --da-cyan-ink: #007A9E;
+    --da-periwinkle: #4D7BF3;
+    --da-ice: #F4F8FF;
+    --da-ice-soft: #ECF3FF;
+    --da-ice-hover: #E0ECFF;
 
-    /* Semantic Liquid Glass Layer (Functional navigation & floating chrome ONLY) */
-    --glass-bg: rgba(255, 255, 255, 0.76);
-    --glass-subbar-bg: rgba(245, 245, 247, 0.72);
-    --glass-popover-bg: rgba(255, 255, 255, 0.88);
-    --glass-modal-bg: rgba(255, 255, 255, 0.94);
-    --glass-highlight: rgba(255, 255, 255, 0.72);
+    /* Semantic Content Layer Surfaces (Crisp white cards over ultra-clean ice canvas) */
+    --surface-canvas: #F4F8FF;
+    --surface-card: #FFFFFF;
+    --surface-card-secondary: #EEF4FF;
+    --surface-card-hover: #E2EEFF;
+    --surface-rail: #EAF2FF;
+    --surface-input: #F2F7FF;
 
-    /* Borders & Separators */
-    --border-hairline: rgba(60, 60, 67, 0.12);
-    --border-subtle: rgba(60, 60, 67, 0.08);
-    --border-strong: rgba(60, 60, 67, 0.24);
+    /* Frosted Chrome Layer (Navigation, Popovers & Modals) */
+    --glass-bg: rgba(255, 255, 255, 0.90);
+    --glass-subbar-bg: rgba(244, 248, 255, 0.92);
+    --glass-popover-bg: rgba(255, 255, 255, 0.96);
+    --glass-modal-bg: rgba(255, 255, 255, 0.98);
+    --glass-highlight: rgba(255, 255, 255, 0.85);
 
-    /* Accessible Ink (WCAG AA >= 4.5:1 on card/canvas surfaces) */
-    --ink-primary: #1d1d1f;
-    --ink-secondary: #59595e;
-    --ink-tertiary: #636366;
-    --ink-muted: #8e8e93;
+    /* Cool Corporate Blue Hairline Borders */
+    --border-hairline: rgba(0, 68, 235, 0.10);
+    --border-subtle: rgba(0, 68, 235, 0.07);
+    --border-strong: rgba(0, 68, 235, 0.24);
 
-    /* System Accent & Signals (Accessible text variants vs graphic fills) */
-    --accent: #0066cc;
-    --accent-fill: #0071e3;
-    --accent-fill-hover: #0062c4;
-    --accent-tint: rgba(0, 113, 227, 0.11);
+    /* Accessible Corporate Navy Ink (WCAG AA >= 4.5:1 on white/ice surfaces) */
+    --ink-primary: #0B1B48;
+    --ink-secondary: #435780;
+    --ink-tertiary: #5B6F99;
+    --ink-muted: #788BB2;
 
-    --signal-positive-text: #1b7a34;
-    --signal-positive-fill: #34c759;
-    --signal-positive-tint: rgba(52, 199, 89, 0.12);
+    /* Double A Accent & Semantic Signals (Accessible text vs graphic fills) */
+    --accent: #0044EB;
+    --accent-fill: #0044EB;
+    --accent-fill-hover: #0036C4;
+    --accent-tint: rgba(0, 68, 235, 0.09);
+    --accent-cyan-tint: rgba(0, 222, 255, 0.14);
+    --accent-periwinkle-tint: rgba(77, 123, 243, 0.12);
 
-    --signal-warning-text: #a65100;
-    --signal-warning-fill: #ff9500;
-    --signal-warning-tint: rgba(255, 149, 0, 0.14);
+    --signal-positive-text: #0F7A43;
+    --signal-positive-fill: #16A34A;
+    --signal-positive-tint: rgba(22, 163, 74, 0.11);
 
-    --signal-negative-text: #c41e15;
-    --signal-negative-fill: #ff3b30;
-    --signal-negative-tint: rgba(255, 59, 48, 0.12);
+    --signal-warning-text: #B45309;
+    --signal-warning-fill: #F59E0B;
+    --signal-warning-tint: rgba(245, 158, 11, 0.14);
 
-    /* Elevation & Shadows */
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.03);
-    --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.06), 0 12px 28px rgba(0, 0, 0, 0.05);
-    --shadow-popover: 0 12px 36px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
-    --shadow-pill-active: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06);
+    --signal-negative-text: #C81E1E;
+    --signal-negative-fill: #EF4444;
+    --signal-negative-tint: rgba(239, 68, 68, 0.11);
+
+    /* Refined Blue-Tinted Corporate Elevation */
+    --shadow-card: 0 1px 2px rgba(11, 27, 72, 0.04), 0 6px 20px rgba(0, 68, 235, 0.045);
+    --shadow-card-hover: 0 6px 18px rgba(0, 68, 235, 0.09), 0 14px 30px rgba(11, 27, 72, 0.06);
+    --shadow-popover: 0 14px 38px rgba(11, 27, 72, 0.14), 0 2px 8px rgba(0, 68, 235, 0.08);
+    --shadow-pill-active: 0 2px 10px rgba(0, 68, 235, 0.28);
 
     /* Chart Tokens */
-    --chart-grid: rgba(60, 60, 67, 0.10);
-    --chart-axis: #59595e;
-    --chart-cursor: rgba(118, 118, 128, 0.10);
-    --chart-cursor-stroke: rgba(60, 60, 67, 0.20);
-    --chart-tooltip-bg: rgba(255, 255, 255, 0.94);
+    --chart-grid: rgba(0, 68, 235, 0.08);
+    --chart-axis: #435780;
+    --chart-cursor: rgba(0, 68, 235, 0.06);
+    --chart-cursor-stroke: rgba(0, 68, 235, 0.28);
+    --chart-tooltip-bg: rgba(255, 255, 255, 0.96);
 
-    /* Shimmer */
-    --shimmer-a: #f0f0f5;
-    --shimmer-b: #e4e4eb;
-    --scrollbar-thumb: rgba(0, 0, 0, 0.16);
-    --scrollbar-thumb-hover: rgba(0, 0, 0, 0.30);
+    /* Shimmer & Scrollbars */
+    --shimmer-a: #EDF3FF;
+    --shimmer-b: #DCE8FF;
+    --scrollbar-thumb: rgba(0, 68, 235, 0.18);
+    --scrollbar-thumb-hover: rgba(0, 68, 235, 0.34);
 
     /* Legacy variable mapping */
+    --apple-blue: var(--da-royal);
+    --apple-cyan: var(--da-cyan-mid);
     --bg-primary: var(--surface-canvas);
     --text-primary: var(--ink-primary);
     --text-secondary: var(--ink-secondary);
@@ -80,15 +99,19 @@
    ========================================================================== */
 
 html, body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Sukhumvit Set", "Thonburi", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: "Plus Jakarta Sans", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", "Sukhumvit Set", "Helvetica Neue", Arial, sans-serif;
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
 }
 
+.font-sans {
+    font-family: "Plus Jakarta Sans", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", "Sukhumvit Set", "Helvetica Neue", Arial, sans-serif;
+}
+
 .apple-display-title {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Sukhumvit Set", "Helvetica Neue", sans-serif;
-    letter-spacing: -0.022em;
-    font-weight: 700;
+    font-family: "Plus Jakarta Sans", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    letter-spacing: -0.024em;
+    font-weight: 800;
     color: var(--ink-primary);
 }
 
@@ -98,6 +121,190 @@ table td,
 table th {
     font-variant-numeric: tabular-nums;
 }
+
+/* ==========================================================================
+   Double A Signature PDF Brand Geometry (Page 1 Sidebar + Page 2 Top Strip)
+   ========================================================================== */
+
+.da-wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.da-wordmark--blue {
+    color: var(--da-royal);
+}
+
+.da-wordmark--white {
+    color: #FFFFFF;
+}
+
+/* Page 2 Official Top CI Ribbon Bar */
+.da-top-ci-ribbon {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    height: 30px;
+    background-color: #FFFFFF;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(0, 68, 235, 0.10);
+}
+
+@media (min-width: 640px) {
+    .da-top-ci-ribbon {
+        height: 36px;
+    }
+}
+
+.da-top-ci-left-white {
+    width: clamp(32px, 11vw, 180px);
+    background-color: #FFFFFF;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding-left: 1rem;
+}
+
+.da-top-ci-wedge {
+    width: 96px;
+    height: 100%;
+    flex-shrink: 0;
+    display: block;
+    margin-left: -1px;
+    margin-right: -1px;
+}
+
+@media (min-width: 640px) {
+    .da-top-ci-wedge {
+        width: 116px;
+    }
+}
+
+.da-top-ci-bar {
+    flex: 1 1 0%;
+    min-width: 0;
+    background: linear-gradient(90deg, #0044EB 0%, #003EE0 70%, #0032C4 100%);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 0 16px 0 8px;
+}
+
+@media (min-width: 1024px) {
+    .da-top-ci-bar {
+        padding: 0 32px 0 12px;
+    }
+}
+
+.da-top-ci-tag {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.da-top-ci-divider {
+    width: 1px;
+    height: 14px;
+    background-color: rgba(255, 255, 255, 0.30);
+    flex-shrink: 0;
+}
+
+/* Page 1 Official Sidebar Brand Hero (Left Cyan/Royal/Periwinkle Diagonal Graphic) */
+.da-sidebar-brand {
+    position: relative;
+    overflow: hidden;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--border-hairline);
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 14px 76px;
+}
+
+.da-sidebar-ci-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 108px;
+    height: 100%;
+    pointer-events: none;
+    display: block;
+}
+
+.da-sidebar-accent-edge {
+    position: relative;
+}
+
+.da-sidebar-accent-edge::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #00DEFF 0%, #0044EB 48%, #4D7BF3 100%);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Executive Playbook Card (Deep Double A Navy-Royal Gradient + Subtle Geometric Corner) */
+.da-playbook-card {
+    background: linear-gradient(135deg, #06184B 0%, #0B2D8A 55%, #0044EB 100%) !important;
+    color: #FFFFFF !important;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(0, 222, 255, 0.22);
+    box-shadow: 0 10px 28px rgba(0, 43, 150, 0.24) !important;
+}
+
+.da-playbook-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 150px;
+    height: 110px;
+    background: linear-gradient(215deg, rgba(0, 222, 255, 0.26) 0%, rgba(77, 123, 243, 0.14) 55%, transparent 72%);
+    clip-path: polygon(38% 0, 100% 0, 100% 100%);
+    pointer-events: none;
+}
+
+.da-playbook-card::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 96px;
+    height: 64px;
+    background: rgba(77, 123, 243, 0.16);
+    clip-path: polygon(0 28%, 100% 100%, 0 100%);
+    pointer-events: none;
+}
+
+/* Double A Branded Modal Top Strip */
+.da-modal-ci-strip {
+    height: 4px;
+    width: 100%;
+    background: linear-gradient(90deg, #00DEFF 0%, #4D7BF3 34%, #0044EB 100%);
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   KPI Grid & Executive Cards
+   ========================================================================== */
 
 .apple-kpi-grid {
     display: grid;
@@ -120,50 +327,80 @@ table th {
 }
 
 .apple-kpi-card {
+    position: relative;
     background-color: var(--surface-card);
     border: 1px solid var(--border-hairline);
-    border-radius: 22px;
-    padding: 1.25rem 1.375rem;
+    border-radius: 20px;
+    padding: 1.35rem 1.375rem 1.25rem;
     box-shadow: var(--shadow-card);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     min-width: 0;
-    transition: box-shadow 0.2s cubic-bezier(0.25, 0.1, 0.25, 1), border-color 0.2s ease;
+    transition: box-shadow 0.2s cubic-bezier(0.25, 0.1, 0.25, 1), border-color 0.2s ease, transform 0.2s ease;
+}
+
+.apple-kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 20px;
+    right: 20px;
+    height: 3px;
+    border-radius: 0 0 999px 999px;
+    background: var(--da-kpi-accent, linear-gradient(90deg, #00DEFF 0%, #0044EB 100%));
+    opacity: 0.92;
+}
+
+.apple-kpi-card.da-kpi-royal::before {
+    background: linear-gradient(90deg, #00DEFF 0%, #0044EB 65%);
+}
+
+.apple-kpi-card.da-kpi-periwinkle::before {
+    background: linear-gradient(90deg, #4D7BF3 0%, #0044EB 100%);
+}
+
+.apple-kpi-card.da-kpi-cyan::before {
+    background: linear-gradient(90deg, #00DEFF 0%, #00B8E6 100%);
+}
+
+.apple-kpi-card.da-kpi-navy::before {
+    background: linear-gradient(90deg, #0044EB 0%, #0B1B48 100%);
 }
 
 .apple-kpi-card:hover {
     box-shadow: var(--shadow-card-hover);
     border-color: var(--border-strong);
+    transform: translateY(-1px);
 }
 
 .apple-kpi-value {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+    font-family: "Plus Jakarta Sans", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(1.375rem, 1.75vw, 1.8125rem);
     line-height: 1.15;
     letter-spacing: -0.028em;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--ink-primary);
     white-space: nowrap;
 }
 
 .apple-kpi-label {
     font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    font-weight: 700;
+    letter-spacing: 0.055em;
     text-transform: uppercase;
     color: var(--ink-secondary);
     white-space: nowrap;
 }
 
 /* ==========================================================================
-   Liquid Glass Functional Layer & Content Layer Cards
+   Navigation Chrome, Sidebar, Segmented Rail & Brand Chips
    ========================================================================== */
 
 .apple-glass-chrome {
     background-color: var(--glass-bg) !important;
-    backdrop-filter: saturate(180%) blur(24px);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
     border-color: var(--border-hairline) !important;
 }
 
@@ -174,27 +411,28 @@ table th {
 
 .apple-glass-popover {
     background-color: var(--glass-popover-bg) !important;
-    backdrop-filter: saturate(180%) blur(28px);
-    -webkit-backdrop-filter: saturate(180%) blur(28px);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
     border: 1px solid var(--border-hairline) !important;
     box-shadow: var(--shadow-popover) !important;
 }
 
 .apple-modal-sheet {
     background-color: var(--glass-modal-bg) !important;
-    backdrop-filter: saturate(180%) blur(30px);
-    -webkit-backdrop-filter: saturate(180%) blur(30px);
+    backdrop-filter: saturate(180%) blur(28px);
+    -webkit-backdrop-filter: saturate(180%) blur(28px);
     border: 1px solid var(--border-hairline) !important;
     box-shadow: var(--shadow-popover) !important;
 }
 
 .apple-sidebar {
-    width: 260px;
+    width: 264px;
+    background-color: #FFFFFF !important;
 }
 
 @media (min-width: 1024px) {
     .apple-sidebar-closed {
-        margin-left: -260px !important;
+        margin-left: -264px !important;
     }
 }
 
@@ -203,36 +441,41 @@ table th {
     align-items: center;
     gap: 11px;
     width: 100%;
-    padding: 10px 12px;
-    min-height: 42px;
+    padding: 10px 13px;
+    min-height: 43px;
     border-radius: 12px;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--ink-secondary);
-    transition: background-color 0.16s ease, color 0.16s ease;
+    transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .apple-nav-item:hover {
     background-color: var(--surface-card-secondary);
-    color: var(--ink-primary);
+    color: var(--da-royal);
 }
 
 .apple-nav-item.is-active {
-    background-color: var(--accent-tint);
-    color: var(--accent);
+    background: linear-gradient(135deg, #0044EB 0%, #175BFF 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(0, 68, 235, 0.28);
 }
 
-/* Segmented Portfolio Rail (Single Row, Never Wraps) */
+.apple-nav-item.is-active:hover {
+    color: #FFFFFF;
+}
+
+/* Segmented Portfolio Rail (Single Row, Double A Royal Blue Active Pill) */
 .apple-segmented-rail {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
     overflow-x: auto;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 12px;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 13px;
     background-color: var(--surface-rail);
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--border-hairline);
     max-width: 100%;
 }
 
@@ -240,11 +483,11 @@ table th {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 6px 12px;
+    padding: 6px 13px;
     min-height: 32px;
     border-radius: 9px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: -0.005em;
     white-space: nowrap;
     flex-shrink: 0;
@@ -253,21 +496,24 @@ table th {
 }
 
 .apple-segmented-item:hover {
-    color: var(--ink-primary);
+    color: var(--da-royal);
+    background-color: rgba(255, 255, 255, 0.7);
 }
 
 .apple-segmented-item.is-active {
-    background-color: var(--surface-card);
-    color: var(--ink-primary);
+    background: linear-gradient(135deg, #0044EB 0%, #1458FF 100%);
+    color: #FFFFFF;
     box-shadow: var(--shadow-pill-active);
 }
 
-/* Compact Portfolio Identity Bar (Replaces cramped 1/5th KPI card) */
+/* Compact Portfolio Identity Bar with Double A Left Stripe */
 .apple-portfolio-strip {
+    position: relative;
     background-color: var(--surface-card);
     border: 1px solid var(--border-hairline);
+    border-left: 4px solid var(--da-royal);
     border-radius: 18px;
-    padding: 10px 16px;
+    padding: 11px 16px;
     box-shadow: var(--shadow-card);
     display: flex;
     flex-wrap: wrap;
@@ -280,29 +526,35 @@ table th {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 8px;
+    padding: 4px 10px 4px 5px;
     min-height: 36px;
     border-radius: 12px;
     background-color: var(--surface-card-secondary);
-    border: 1px solid transparent;
-    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    border: 1px solid rgba(0, 68, 235, 0.08);
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .apple-brand-chip:hover {
     background-color: var(--surface-card-hover);
-    border-color: var(--border-hairline);
+    border-color: rgba(0, 68, 235, 0.25);
 }
 
 .apple-brand-chip.is-selected {
-    background-color: var(--accent-tint);
-    border-color: var(--accent);
+    background-color: rgba(0, 68, 235, 0.11);
+    border-color: var(--da-royal);
+    box-shadow: 0 2px 8px rgba(0, 68, 235, 0.14);
+}
+
+.apple-brand-chip.is-selected span {
+    color: var(--da-royal) !important;
 }
 
 .apple-brand-thumb-frame {
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background-color: #ffffff;
+    background-color: #FFFFFF;
+    border: 1px solid rgba(0, 68, 235, 0.07);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -313,14 +565,14 @@ table th {
 
 .apple-product-hero-frame {
     border-radius: 14px;
-    background-color: #ffffff;
+    background-color: #FFFFFF;
     padding: 4px 8px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
 }
 
-/* Mobile Floating Liquid Glass Tab Bar */
+/* Mobile Floating Tab Bar with Double A CI Gradient Hairline */
 .apple-mobile-tabbar {
     position: fixed;
     left: 0;
@@ -331,12 +583,13 @@ table th {
     align-items: center;
     justify-content: space-around;
     gap: 4px;
-    padding: 6px 8px max(8px, env(safe-area-inset-bottom));
-    background-color: var(--glass-bg);
+    padding: 7px 8px max(8px, env(safe-area-inset-bottom));
+    background-color: rgba(255, 255, 255, 0.94);
     backdrop-filter: saturate(180%) blur(24px);
     -webkit-backdrop-filter: saturate(180%) blur(24px);
-    border-top: 1px solid var(--border-hairline);
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    border-top: 2px solid transparent;
+    border-image: linear-gradient(90deg, #00DEFF 0%, #4D7BF3 35%, #0044EB 100%) 1;
+    box-shadow: 0 -6px 24px rgba(11, 27, 72, 0.09);
 }
 
 @media (min-width: 1024px) {
@@ -363,8 +616,9 @@ table th {
 }
 
 .apple-mobile-tab-btn.is-active {
-    color: var(--accent);
-    background-color: var(--accent-tint);
+    color: var(--da-royal);
+    background-color: rgba(0, 68, 235, 0.10);
+    font-weight: 700;
 }
 
 @media (max-width: 1023px) {
@@ -436,7 +690,7 @@ table th {
 }
 
 /* ==========================================================================
-   Global Semantic Class Overrides (Dark Mode + WCAG AA Contrast Across All Tabs)
+   Global Double A CI Semantic Overrides (Harmonizes All 5 Tabs & Modals)
    ========================================================================== */
 
 .app-shell,
@@ -483,9 +737,19 @@ table th {
 }
 
 .bg-black\/40 {
-    background-color: rgba(0, 0, 0, 0.52) !important;
+    background-color: rgba(11, 27, 72, 0.48) !important;
 }
 
+/* Harmonize Dark Pill / Active Filter Buttons with Double A Deep Navy */
+.bg-\[\#1d1d1f\] {
+    background-color: var(--da-navy) !important;
+}
+
+.hover\:bg-black:hover {
+    background-color: var(--da-royal-deep) !important;
+}
+
+/* Harmonize Borders & Table Dividers */
 .border-black\/5,
 .border-black\/\[0\.04\],
 .border-black\/10,
@@ -503,6 +767,39 @@ table th {
     border-color: var(--border-strong) !important;
 }
 
+.border-\[\#0071e3\] {
+    border-color: var(--da-royal) !important;
+}
+
+.border-\[\#0071e3\]\/20 {
+    border-color: rgba(0, 68, 235, 0.22) !important;
+}
+
+.focus\:border-\[\#0071e3\]\/30:focus {
+    border-color: rgba(0, 68, 235, 0.42) !important;
+}
+
+.focus\:ring-\[\#0071e3\]\/10:focus {
+    --tw-ring-color: rgba(0, 68, 235, 0.14) !important;
+}
+
+.shadow-\[0_2px_12px_rgba\(0\,0\,0\,0\.04\)\] {
+    box-shadow: var(--shadow-card) !important;
+}
+
+.shadow-\[0_1px_0_\#e5e5ea\] {
+    box-shadow: 0 1px 0 rgba(0, 68, 235, 0.12) !important;
+}
+
+.shadow-\[0_0_12px_rgba\(0\,113\,227\,0\.4\)\] {
+    box-shadow: 0 0 12px rgba(0, 68, 235, 0.42) !important;
+}
+
+.shadow-\[0_2px_8px_rgba\(0\,113\,227\,0\.3\)\] {
+    box-shadow: 0 2px 10px rgba(0, 68, 235, 0.30) !important;
+}
+
+/* Corporate Ink Mapping */
 .text-\[\#1d1d1f\],
 .text-\[\#1d1d1f\]\/90,
 .text-slate-700,
@@ -523,12 +820,113 @@ table th {
     color: var(--ink-tertiary) !important;
 }
 
+/* Primary Royal Blue Mapping */
 .text-\[\#0071e3\],
 .hover\:text-\[\#0071e3\]:hover,
+.hover\:text-\[\#0077ED\]:hover,
 .group:hover .group-hover\:text-\[\#0071e3\] {
-    color: var(--accent) !important;
+    color: var(--da-royal) !important;
 }
 
+.bg-\[\#0071e3\] {
+    background-color: var(--da-royal) !important;
+}
+
+.hover\:bg-\[\#0077ED\]:hover {
+    background-color: var(--da-royal-hover) !important;
+}
+
+.bg-\[\#0071e3\]\/10,
+.bg-\[\#0071e3\]\/5,
+.bg-\[\#0071e3\]\/\[0\.03\],
+.hover\:bg-\[\#0071e3\]\/10:hover,
+.hover\:bg-\[\#0071e3\]\/5:hover {
+    background-color: var(--accent-tint) !important;
+}
+
+/* Double A Cyan-Blue Mapping (Replaces Apple #30b0c7 & #32ade6) */
+.text-\[\#30b0c7\],
+.text-\[\#32ade6\] {
+    color: var(--da-cyan-ink) !important;
+}
+
+.bg-\[\#30b0c7\] {
+    background-color: var(--da-cyan-mid) !important;
+}
+
+.hover\:bg-\[\#2898ac\]:hover {
+    background-color: var(--da-royal) !important;
+}
+
+.bg-\[\#30b0c7\]\/10,
+.bg-\[\#32ade6\]\/10,
+.bg-\[\#32ade6\]\/15 {
+    background-color: var(--accent-cyan-tint) !important;
+}
+
+.border-\[\#30b0c7\]\/30 {
+    border-color: rgba(0, 184, 230, 0.36) !important;
+}
+
+/* Double A Periwinkle / Royal Mapping for Innovation & Secondary Highlights */
+.bg-purple-100,
+.bg-purple-50,
+.bg-indigo-50 {
+    background-color: var(--accent-tint) !important;
+}
+
+.hover\:bg-indigo-50\/40:hover {
+    background-color: rgba(0, 68, 235, 0.05) !important;
+}
+
+.border-purple-100 {
+    border-color: rgba(0, 68, 235, 0.18) !important;
+}
+
+.text-purple-600,
+.text-purple-700,
+.text-indigo-500,
+.text-indigo-600,
+.text-indigo-700 {
+    color: var(--da-royal) !important;
+}
+
+.from-purple-500 {
+    --tw-gradient-from: #0044EB !important;
+    --tw-gradient-to: rgba(0, 68, 235, 0) !important;
+    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+.to-indigo-500 {
+    --tw-gradient-to: #00DEFF !important;
+}
+
+/* Executive Synthesis Stripe & Subtle Hover Glow */
+.from-\[\#af52de\] {
+    --tw-gradient-from: #00DEFF !important;
+    --tw-gradient-to: rgba(0, 222, 255, 0) !important;
+    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+.via-\[\#0071e3\] {
+    --tw-gradient-stops: var(--tw-gradient-from), #0044EB, var(--tw-gradient-to) !important;
+}
+
+.to-\[\#34c759\] {
+    --tw-gradient-to: #4D7BF3 !important;
+}
+
+.from-\[\#af52de\]\/5 {
+    --tw-gradient-from: rgba(0, 222, 255, 0.09) !important;
+    --tw-gradient-to: rgba(255, 255, 255, 0) !important;
+    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+.to-\[\#0071e3\]\/5 {
+    --tw-gradient-to: rgba(0, 68, 235, 0.08) !important;
+}
+
+/* Semantic Positive / Warning / Negative Signals */
 .text-\[\#34c759\] {
     color: var(--signal-positive-text) !important;
 }
@@ -542,18 +940,16 @@ table th {
     color: var(--signal-negative-text) !important;
 }
 
-.bg-\[\#0071e3\] {
-    background-color: var(--accent-fill) !important;
+.bg-\[\#34c759\] {
+    background-color: var(--signal-positive-fill) !important;
 }
 
-.hover\:bg-\[\#0077ED\]:hover {
-    background-color: var(--accent-fill-hover) !important;
+.bg-\[\#ff9500\] {
+    background-color: var(--signal-warning-fill) !important;
 }
 
-.bg-\[\#0071e3\]\/10,
-.bg-\[\#0071e3\]\/5,
-.bg-\[\#0071e3\]\/\[0\.03\] {
-    background-color: var(--accent-tint) !important;
+.bg-\[\#ff3b30\] {
+    background-color: var(--signal-negative-fill) !important;
 }
 
 .bg-\[\#34c759\]\/5,
@@ -575,8 +971,21 @@ table th {
     background-color: var(--signal-negative-tint) !important;
 }
 
+/* Preserve bright Electric Cyan on dark Playbook card */
+.da-playbook-card .text-\[\#32ade6\] {
+    color: #00DEFF !important;
+}
+
+.da-playbook-card .text-\[\#34c759\] {
+    color: #4ADE80 !important;
+}
+
+.da-playbook-card .text-\[\#ff9500\] {
+    color: #FBBF24 !important;
+}
+
 .text-white {
-    color: #ffffff !important;
+    color: #FFFFFF !important;
 }
 
 .skeleton-shimmer {
@@ -600,7 +1009,7 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 [role="button"]:focus-visible {
-    outline: 2px solid var(--accent-fill) !important;
+    outline: 2px solid var(--da-royal) !important;
     outline-offset: 2px;
 }
 
@@ -634,14 +1043,14 @@ input:focus-visible,
 
 @media (prefers-contrast: more) {
     :root {
-        --border-hairline: rgba(0, 0, 0, 0.42);
-        --border-subtle: rgba(0, 0, 0, 0.28);
-        --ink-primary: #000000;
-        --ink-secondary: #2c2c2e;
-        --accent: #004499;
-        --signal-positive-text: #0f5c23;
-        --signal-warning-text: #7c3b00;
-        --signal-negative-text: #9e140c;
+        --border-hairline: rgba(0, 43, 150, 0.36);
+        --border-subtle: rgba(0, 43, 150, 0.24);
+        --ink-primary: #000B2E;
+        --ink-secondary: #1E3263;
+        --accent: #0031B8;
+        --signal-positive-text: #0A5E31;
+        --signal-warning-text: #8C3E00;
+        --signal-negative-text: #A01414;
     }
 
     .apple-kpi-card,
@@ -652,25 +1061,29 @@ input:focus-visible,
 }
 
 /* ==========================================================================
-   Print Mode Override (Always Crisp Light Ink on White Paper)
+   Print Mode Override (Official Double A Presentation Page 2 Style Report)
    ========================================================================== */
 
 @media print {
     :root {
-        --surface-canvas: #ffffff !important;
-        --surface-card: #ffffff !important;
-        --surface-card-secondary: #f2f2f7 !important;
-        --ink-primary: #1d1d1f !important;
-        --ink-secondary: #48484a !important;
-        --ink-tertiary: #636366 !important;
-        --border-hairline: rgba(0, 0, 0, 0.14) !important;
-        --accent: #0066cc !important;
-        --signal-positive-text: #1b7a34 !important;
-        --signal-warning-text: #a65100 !important;
-        --signal-negative-text: #c41e15 !important;
+        --surface-canvas: #FFFFFF !important;
+        --surface-card: #FFFFFF !important;
+        --surface-card-secondary: #F3F8FF !important;
+        --ink-primary: #0B1B48 !important;
+        --ink-secondary: #3B4F7A !important;
+        --ink-tertiary: #5B6F99 !important;
+        --border-hairline: rgba(0, 68, 235, 0.16) !important;
+        --accent: #0044EB !important;
+        --signal-positive-text: #0F7A43 !important;
+        --signal-warning-text: #B45309 !important;
+        --signal-negative-text: #C81E1E !important;
     }
 
     .apple-mobile-tabbar {
         display: none !important;
+    }
+
+    .da-print-ci-ribbon {
+        display: flex !important;
     }
 }

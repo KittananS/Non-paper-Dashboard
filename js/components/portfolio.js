@@ -226,7 +226,7 @@
                                         h(
                                             Pie,
                                             { data: pieData, innerRadius: 55, outerRadius: 80, paddingAngle: 2, dataKey: 'value', stroke: 'none' },
-                                            pieData.map((entry) => h(Cell, { key: entry.name, fill: colors[entry.name] || '#0071e3' }))
+                                            pieData.map((entry) => h(Cell, { key: entry.name, fill: colors[entry.name] || '#0044EB' }))
                                         ),
                                         h(Tooltip, {
                                             formatter: (v) => {
