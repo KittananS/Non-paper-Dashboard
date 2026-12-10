@@ -244,10 +244,6 @@ table th {
     display: block;
 }
 
-.da-sidebar-accent-edge {
-    position: relative;
-}
-
 .da-sidebar-accent-edge::before {
     content: "";
     position: absolute;
@@ -887,8 +883,17 @@ table th {
 .text-purple-700,
 .text-indigo-500,
 .text-indigo-600,
-.text-indigo-700 {
+.text-indigo-700,
+.text-\[\#af52de\] {
     color: var(--da-royal) !important;
+}
+
+.bg-\[\#af52de\]\/10 {
+    background-color: var(--accent-periwinkle-tint) !important;
+}
+
+.border-\[\#af52de\]\/30 {
+    border-color: rgba(77, 123, 243, 0.34) !important;
 }
 
 .from-purple-500 {
