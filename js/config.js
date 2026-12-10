@@ -97,6 +97,17 @@
 
     const UPDATE_LOGS = [
         {
+            version: 'v2.6.1',
+            date: '10 Dec 2026',
+            badge: 'Double A CI',
+            badgeColor: 'bg-[#0071e3] text-white',
+            title: 'Official Double A CI Logo Assets & Arial Italic Brand Standard',
+            highlights: [
+                'Official Double A Logo Assets: ใช้ไฟล์โลโก้ Double A ตามมาตรฐาน CI บนพื้นขาว (Sidebar Hero), พื้นน้ำเงิน Royal Blue (Top CI Ribbon) และไอคอนแอป/Favicon อย่างเป็นทางการครบทุกตำแหน่ง',
+                'Strict Arial Bold Italic Standard: บังคับใช้ฟอนต์ Arial ตัวหนาเอียง (Arial Bold Italic) สำหรับการแสดงคำว่า Double A ในข้อความ/Footer/Print Masthead และโหมดสำรองทุกจุด'
+            ]
+        },
+        {
             version: 'v2.6.0',
             date: '10 Dec 2026',
             badge: 'Double A CI',

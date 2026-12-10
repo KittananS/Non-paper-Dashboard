@@ -85,10 +85,26 @@
 
     const useAppleTheme = () => LIGHT_THEME_TOKENS;
 
-    // Official Double A Bold Italic Wordmark (Matches PDF Page 1 Brand Typography)
-    const DoubleAWordmark = memo(function DoubleAWordmark({ variant = 'blue', size = 'md', className = '' }) {
-        const fontSize = size === 'lg' ? '22px' : (size === 'sm' ? '15px' : '18px');
+    // Official Double A CI Wordmark (Uses official logo PNGs on image mode; strict Arial Bold Italic for text/fallback)
+    const DoubleAWordmark = memo(function DoubleAWordmark({ variant = 'blue', size = 'md', mode = 'image', className = '' }) {
+        const [imgError, setImgError] = useState(false);
+        const heightMap = { xs: '12px', sm: '15px', md: '18px', lg: '22px' };
+        const fontSizeMap = { xs: '11.5px', sm: '13.5px', md: '17px', lg: '21px' };
+        const imgHeight = heightMap[size] || '18px';
+        const fontSize = fontSizeMap[size] || '17px';
         const colorClass = variant === 'white' ? 'da-wordmark--white' : 'da-wordmark--blue';
+
+        if (mode === 'image' && !imgError) {
+            return h('img', {
+                src: variant === 'white' ? 'image/double-a-logo-white.png' : 'image/double-a-logo-blue.png',
+                alt: 'Double A',
+                decoding: 'async',
+                onError: () => setImgError(true),
+                className: `da-logo-img ${className}`,
+                style: { height: imgHeight }
+            });
+        }
+
         return h(
             'span',
             {

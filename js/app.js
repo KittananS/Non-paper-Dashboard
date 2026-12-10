@@ -597,7 +597,7 @@
                         h(
                             'div',
                             { className: 'relative z-10 min-w-0' },
-                            h(DoubleAWordmark, { variant: 'blue', size: 'md' }),
+                            h(DoubleAWordmark, { variant: 'blue', size: 'lg' }),
                             h('p', { className: 'text-[10px] font-bold uppercase tracking-wider text-[#86868b] mt-1 truncate' }, 'Non-paper 2026')
                         ),
                         h(
@@ -685,7 +685,12 @@
                             h('span', { className: 'flex items-center gap-2' }, h(History, { className: 'w-3.5 h-3.5 text-[#0071e3] group-hover:rotate-[-20deg] transition-transform' }), h('span', null, 'Update Log')),
                             h('span', { className: 'flex items-center gap-1.5' }, h('span', { className: 'text-[11px] font-bold text-[#0071e3] bg-[#0071e3]/10 px-2 py-0.5 rounded-full' }, UPDATE_LOGS[0].version), h(ChevronRight, { className: 'w-3.5 h-3.5 text-[#86868b]' }))
                         ),
-                        h('div', { className: 'text-center text-[11px] text-[#86868b] font-medium pt-0.5' }, `Double A NPD • ${UPDATE_LOGS[0].date}`)
+                        h(
+                            'div',
+                            { className: 'text-center text-[11px] text-[#86868b] font-medium pt-0.5 flex items-center justify-center gap-1' },
+                            h(DoubleAWordmark, { variant: 'blue', mode: 'text', size: 'xs' }),
+                            h('span', null, `NPD • ${UPDATE_LOGS[0].date}`)
+                        )
                     )
                 )
             ),
@@ -886,7 +891,12 @@
                                 h(
                                     'div',
                                     null,
-                                    h('div', { className: 'text-[10px] font-extrabold text-[#0071e3] uppercase tracking-wider' }, 'Double A • Non-paper Performance Dashboard 2026 • Executive Report'),
+                                    h(
+                                        'div',
+                                        { className: 'text-[10px] font-extrabold text-[#0071e3] uppercase tracking-wider flex items-center gap-1.5' },
+                                        h(DoubleAWordmark, { variant: 'blue', mode: 'text', size: 'xs' }),
+                                        h('span', null, '• Non-paper Performance Dashboard 2026 • Executive Report')
+                                    ),
                                     h('h1', { className: 'text-xl font-extrabold text-[#1d1d1f] mt-0.5' }, activeTabMeta?.label || activeTab),
                                     h(
                                         'p',
@@ -1014,7 +1024,12 @@
                                 ),
                                 activeTab === 'Volume' && h(SafeWidget, null, h(VolumeDashboardView, { filteredData, monthsList: MONTHS_LIST }))
                             ),
-                        h('footer', { className: 'w-full text-center mt-12 pb-6 text-[#86868b] font-medium text-xs sm:text-sm' }, 'Double A • Non-paper Performance Insights © 2026')
+                        h(
+                            'footer',
+                            { className: 'w-full text-center mt-12 pb-6 text-[#86868b] font-medium text-xs sm:text-sm flex items-center justify-center gap-1.5' },
+                            h(DoubleAWordmark, { variant: 'blue', mode: 'text', size: 'sm' }),
+                            h('span', null, '• Non-paper Performance Insights © 2026')
+                        )
                     )
                 ),
                 // Mobile Bottom Liquid Glass Tab Bar (< 1024px)
